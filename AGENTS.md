@@ -44,8 +44,9 @@ Java 25 · Spring Boot (latest stable) · Spring for Apache Kafka · PostgreSQL 
 
 - Every message a user can see in a response or exception (error, success, info, warning, validation)
   lives in `messages.properties`, **grouped by area**: `common` first, then each screen in `SCRxx` order, then `saga`.
-- Key format: `<area>.<type>.<name>`, e.g. `course-admin.success.created`.
+- Key format: `<area>.<type>.<name>`, e.g. `course-admin.success.created`. Keys are declared as **enum constants implementing `MessageKey`**.
 - `BusinessException` only accepts a `MessageKey`. Kafka events carry **codes** (keys), never text.
+- No single quotes in message texts. No class-level `@Validated` on controllers.
 - Log / debug / internal-only messages may be written inline.
 - Details, examples and the enforcing test: `docs/rules/messages.md`. **Read it before adding a message.**
 

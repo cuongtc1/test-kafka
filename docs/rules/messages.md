@@ -49,21 +49,48 @@ login.error.badCredentials=Incorrect email or password.
 # ==================================================================
 # SCR02 — Student sign-up (register)
 # ==================================================================
+register.error.emailTaken=The email {0} is already in use.
 register.success.created=Your account has been created.
-register.validation.emailTaken=The email {0} is already in use.
 ```
 
 - Area order: `common` → screens in ascending `SCR` code → `saga`.
 - Within an area, sort keys by `type`, then by `name` (a→z).
-- Parameters use `{0}`, `{1}`... (MessageFormat). A literal single quote must be written as `''`.
+- Placeholders:
+  - `validation` keys are Bean Validation messages: use the annotation's attribute names, e.g. `Must be at most {max} characters.`
+  - every other key uses MessageFormat indexes: `{0}`, `{1}`...
+- **Never use a single quote** (write "does not", not "doesn't"). MessageFormat treats `'` as an escape character
+  and Spring only applies MessageFormat when arguments are passed, so the same text would render differently.
 
 ## 5. Usage in code
 
-- Each service has one key-constants class (e.g. `CourseMessageKeys`) holding all of that service's keys.
-  Key strings are not scattered through the code.
-- `BusinessException` **accepts only a `MessageKey`**, never a `String` message, so the compiler blocks inline text.
-- Responses contain `messageKey` (for machines) and `message` (resolved text, for humans).
-- Every service has a `MessageKeysConsistencyTest`:
-  1. Every key declared in the constants class exists in the properties file.
-  2. Every key in the properties file is used (no orphan keys).
-  3. Keys follow `<area>.<type>.<name>` and the area is one declared in `docs/screens.md`.
+- Keys are declared as constants of an **enum implementing `MessageKey`** (e.g. `CommonMessageKey`, `CourseMessageKey`).
+  An enum cannot be instantiated ad hoc, so every key lives in one place. Key strings are not scattered through the code.
+- `BusinessException` **accepts only a `MessageKey`**, never a `String` message, so the compiler blocks inline text:
+  `throw BusinessException.notFound(CourseMessageKey.COURSE_NOT_FOUND, courseId);`
+- Bean Validation annotations need compile-time constants, so `validation` keys also get a template constant:
+  `@NotBlank(message = CommonValidation.REQUIRED)` where `REQUIRED = "{common.validation.required}"`.
+- Error responses (`ApiErrorResponse`) contain `messageKey` (for programs) and `message` (resolved text, for people);
+  validation failures add `fieldErrors`, each with its own `messageKey` and `message`.
+  Success responses that show a message use `MessageResolver` the same way.
+- Every service loads both files: `spring.messages.basename: messages,messages-common`.
+- Do **not** put class-level `@Validated` on controllers: it disables Spring MVC's built-in method validation,
+  and constraints on `@RequestParam` / `@PathVariable` are silently ignored.
+
+## 6. Enforcement: `MessageKeysConsistencyTest`
+
+Every service has a `MessageKeysConsistencyTest` extending `AbstractMessageKeysConsistencyTest`
+(from the `eduflow-common` **test-jar**). It reports every violation at once:
+
+1. Every key declared in the service's key enums has a text, and every text belongs to a declared key (no orphans).
+2. No duplicate keys; every key matches `<area>.<type>.<name>`.
+3. Only the areas the service declares (from `docs/screens.md`), in that order, as contiguous blocks; sorted inside each area.
+4. No single quotes; placeholder style matches the key type; non-validation texts are valid MessageFormat patterns.
+
+```xml
+<dependency>
+	<groupId>com.eduflow</groupId>
+	<artifactId>eduflow-common</artifactId>
+	<type>test-jar</type>
+	<scope>test</scope>
+</dependency>
+```
