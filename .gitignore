@@ -22,3 +22,58 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.flattened-pom.xml
+dependency-reduced-pom.xml
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# VS Code (share only recommended extensions and workspace settings)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Eclipse / STS (VS Code Java extension creates these)
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Test / coverage output
+coverage/
+.jacoco/
+
+# Local Docker volumes (if bind mounts are ever used)
+infra/data/
+
+# Claude Code: personal, machine-local files
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
