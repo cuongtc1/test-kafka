@@ -3,7 +3,10 @@
 Each **step** = 1 branch + a few small commits (see the commit rule in `AGENTS.md`).
 When a step is done, tick it `[x]` and add the date. This file is the only place where progress is tracked.
 
-Legend: 🧠 = new Kafka concept learned in that step.
+Legend: 🧠 = new Kafka concept learned in that step. 🗄️ = new Hibernate / JPA concept learned in that step.
+
+Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default JPA provider); the schema is owned by **Flyway**
+(`spring.jpa.hibernate.ddl-auto=validate`, Hibernate never alters tables). SQL logging stays on in dev so every generated query is visible.
 
 ## Phase 0: Foundations
 
@@ -23,20 +26,26 @@ Legend: 🧠 = new Kafka concept learned in that step.
       🧠 Event envelope, schema version, message key
 - [ ] **1.3** `eduflow-common` Kafka: JSON serde, retry + DLT, `processed_event` table for idempotent consumers
       🧠 Retry, Dead Letter Topic, idempotent consumer
+      🗄️ A unique constraint as the idempotency guard (insert-or-skip in the same transaction as the business change)
 - [ ] **1.4** `eduflow-common` security: JWT filter, `@CurrentUser`
 
 ## Phase 2: user-service
 
 - [ ] **2.1** Service skeleton: Spring Boot, PostgreSQL, Flyway, seed data (1 admin, 3 students)
+      🗄️ First entity (`@Entity`, `@Id`, generated ids), Flyway + `ddl-auto=validate`, `open-in-view=false`, SQL logging
 - [ ] **2.2** Sign-up / login API (issues JWT)
+      🗄️ Spring Data repositories and derived queries (`findByEmail`), handling a unique-constraint violation
 - [ ] **2.3** Publish `UserRegistered`
       🧠 First producer; inspect the message in Kafka UI
 
 ## Phase 3: course-service
 
-- [ ] **3.1** Service skeleton + course table + Flyway + seed data
+- [ ] **3.1** Service skeleton + `topic` and `course` tables + Flyway + seed data
+      🗄️ `@ManyToOne` (course → topic), `@Enumerated(STRING)`, auditing (`@CreatedDate`, `@LastModifiedDate`)
 - [ ] **3.2** Admin course API (create, edit, publish, unpublish)
+      🗄️ Persistence context, **dirty checking** (update without calling save), `@Transactional`, when Hibernate flushes
 - [ ] **3.3** Student catalog API (search, filter, pagination)
+      🗄️ `Pageable`, dynamic filters (Specifications), DTO projections; see an **N+1 query** in the SQL log and fix it with `JOIN FETCH`
 - [ ] **3.4** Publish `CoursePublished` / `CourseUpdated`
 
 ## Phase 4: Frontend foundations
@@ -51,11 +60,14 @@ Legend: 🧠 = new Kafka concept learned in that step.
 
 - [ ] **5.1** enrollment-service: create a `PENDING` enrollment + **Outbox** → `EnrollmentRequested`
       🧠 Transactional Outbox
+      🗄️ Two writes (enrollment + outbox row) in one transaction; `TransactionTemplate` vs `@Transactional`
 - [ ] **5.2** course-service: consume `EnrollmentRequested` → reserve a seat → `SeatReserved` / `SeatRejected`
       🧠 Consumer, consumer group, optimistic locking when decrementing seats
+      🗄️ **Optimistic locking** with `@Version`: two students racing for the last seat, `OptimisticLockException` and retry
 - [ ] **5.3** payment-service: simulated payment with a configurable failure rate → `PaymentCompleted` / `PaymentFailed`
 - [ ] **5.4** Completion and compensation: enrollment updates status, course releases the seat when payment fails
       🧠 Saga, compensation
+      🗄️ Transaction boundaries inside a Kafka listener (DB commit vs offset commit)
 - [ ] **5.5** End-to-end test of the whole flow with **Testcontainers**
 - [ ] **5.6** SCR05 My courses (status updates live)
 
@@ -63,13 +75,16 @@ Legend: 🧠 = new Kafka concept learned in that step.
 
 - [ ] **6.1** Send emails via Mailpit on `UserRegistered`, `EnrollmentConfirmed`, `EnrollmentCancelled`
 - [ ] **6.2** In-app notifications + SCR06
+      🗄️ Bulk update with `@Modifying` JPQL ("mark all as read") and why it bypasses the persistence context
 - [ ] **6.3** Live event stream (SSE) + SCR10 Kafka monitor
       🧠 Consuming many topics, consumer lag
 
 ## Phase 7: Administration
 
 - [ ] **7.1** SCR07 Dashboard
+      🗄️ Aggregate queries with native SQL: when to step outside the ORM (the MyBatis way, inside JPA)
 - [ ] **7.2** SCR09 Enrollment management + event timeline
+      🗄️ `@OneToMany`, lazy loading and `LazyInitializationException`, `@EntityGraph` vs `JOIN FETCH`
 
 ## Phase 8: Advanced
 
