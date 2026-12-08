@@ -1,0 +1,36 @@
+# Screens
+
+Each screen has a **screen code** (`SCRxx`) and a **message area** (column "Message area").
+The message area is the key prefix in `messages.properties` (see `docs/rules/messages.md`).
+
+## Public (not logged in)
+
+| Code | Screen | Message area | Main content | Service |
+|---|---|---|---|---|
+| SCR01 | Login | `login` | Email + password. Wrong credentials show an error; success redirects by role. | user |
+| SCR02 | Student sign-up | `register` | Full name, email, password. Success → `UserRegistered` → welcome email. | user |
+
+## Student (`STUDENT`)
+
+| Code | Screen | Message area | Main content | Service |
+|---|---|---|---|---|
+| SCR03 | Course catalog | `catalog` | Grid of course cards: title, instructor, fee, **seats left**. Search, filter by topic. | course |
+| SCR04 | Course detail | `course-detail` | Description, schedule, seats left, **Enroll** button. Once enrolled, the status replaces the button. | course, enrollment |
+| SCR05 | My courses | `my-enrollments` | Enrollments with status `PENDING → CONFIRMED / CANCELLED`, **updated live** when the saga finishes, with the cancellation reason. | enrollment |
+| SCR06 | Notifications | `notifications` | In-app notifications (enrollment succeeded/failed...), mark as read. Bell icon in the header. | notification |
+
+## Admin (`ADMIN`)
+
+| Code | Screen | Message area | Main content | Service |
+|---|---|---|---|---|
+| SCR07 | Dashboard | `dashboard` | Stat cards: course count, enrollments today, success rate. Latest enrollments. | course, enrollment |
+| SCR08 | Course management | `course-admin` | Course table, create/edit in a dialog, publish / unpublish. | course |
+| SCR09 | Enrollment management | `enrollment-admin` | All enrollments, filter by status / course, event timeline of each enrollment. | enrollment |
+| SCR10 | Kafka monitor | `event-monitor` | **Live event stream** (SSE), browse DLT messages, adjust the **payment failure rate** to exercise the compensation path. | notification, payment |
+
+## Common layout
+
+- **Header**: logo, user name, notification bell (students), log-out button.
+- **Sidebar** (light, never a dark background): menu by role.
+- Action results are shown as **toasts**. The text comes from the `message` field returned by the backend; the frontend does not rewrite it.
+- Colors: `docs/rules/ui-theme.md`.
