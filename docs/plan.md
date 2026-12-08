@@ -8,7 +8,9 @@ Legend: 🧠 = new Kafka concept learned in that step.
 ## Phase 0: Foundations
 
 - [x] **0.1** Project rules and docs: `AGENTS.md`, `CLAUDE.md`, `.editorconfig`, `.gitattributes`, `.gitignore`, `docs/` (2026-12-08)
-- [ ] **0.2** Maven parent + Maven Wrapper + Spotless (enforces tabs) + empty skeletons of the two `platform/` modules
+- [x] **0.2** Maven parent + Maven Wrapper + Spotless (enforces tabs) + empty skeletons of the two `platform/` modules (2026-12-08)
+      Spring Boot 4.2.0, Maven 3.10.2 via script-only wrapper (checksum pinned), Spotless 3.12.0, enforcer requires JDK 25+.
+      On Windows run `.\mvnw.cmd` (or `./mvnw` in Git Bash).
 - [ ] **0.3** `infra/docker-compose.yml`: Kafka (KRaft), Kafka UI, PostgreSQL (5 databases pre-created), Mailpit. Verify it runs.
       🧠 Broker, KRaft, listeners; create a topic by hand and send/receive a message in Kafka UI
 
