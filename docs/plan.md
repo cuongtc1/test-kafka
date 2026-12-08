@@ -21,7 +21,9 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 1: Shared platform
 
-- [ ] **1.1** `eduflow-common` errors and messages: `MessageKey`, `BusinessException`, `ApiErrorResponse`, global exception handler, `messages-common.properties`, `MessageKeysConsistencyTest`
+- [x] **1.1** `eduflow-common` errors and messages: `MessageKey`, `BusinessException`, `ApiErrorResponse`, global exception handler, `messages-common.properties`, `MessageKeysConsistencyTest` (2026-12-08)
+      Keys are enums implementing `MessageKey`; `MessageCatalogChecker` is itself tested against a deliberately broken file.
+      Shared beans come from `EduflowCommonAutoConfiguration`. 27 tests, `mvnw verify` green.
 - [ ] **1.2** `eduflow-contracts`: `EventEnvelope` (eventId, type, version, occurredAt, payload), event records, `EventTopics`
       🧠 Event envelope, schema version, message key
 - [ ] **1.3** `eduflow-common` Kafka: JSON serde, retry + DLT, `processed_event` table for idempotent consumers
