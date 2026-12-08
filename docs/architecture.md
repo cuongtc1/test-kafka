@@ -17,7 +17,7 @@ to teach many Kafka concepts while still running on a modest machine.
         │                │                 │                  │                  │
         └────────────────┴──────── KAFKA (KRaft, 1 broker, :9092) ───────────────┘
                                          │
- PostgreSQL :5432 (one database per service) · Kafka UI :8090 · Mailpit :8025 (view emails)
+ PostgreSQL :5433 (one database per service) · Kafka UI :8090 · Mailpit :8025 (view emails)
 ```
 
 - Infrastructure (Kafka, PostgreSQL, Kafka UI, Mailpit) runs with **Docker Compose** (`infra/`).
@@ -120,7 +120,7 @@ No Keycloak: it costs about 700 MB of RAM and drifts away from the Kafka focus.
 | Component | Port | Estimated RAM |
 |---|---|---|
 | Kafka (KRaft) | 9092 | ~700 MB (heap capped at 512 MB) |
-| PostgreSQL | 5432 | ~150 MB |
+| PostgreSQL | 5433 (host) → 5432 (container) | ~150 MB |
 | Kafka UI | 8090 | ~300 MB |
 | Mailpit (SMTP 1025, web 8025) | 1025 / 8025 | ~30 MB |
 | 5 Spring Boot services | 8081–8085 | ~250 MB each (`-Xmx256m`) |

@@ -11,8 +11,10 @@ Legend: 🧠 = new Kafka concept learned in that step.
 - [x] **0.2** Maven parent + Maven Wrapper + Spotless (enforces tabs) + empty skeletons of the two `platform/` modules (2026-12-08)
       Spring Boot 4.2.0, Maven 3.10.2 via script-only wrapper (checksum pinned), Spotless 3.12.0, enforcer requires JDK 25+.
       On Windows run `.\mvnw.cmd` (or `./mvnw` in Git Bash).
-- [ ] **0.3** `infra/docker-compose.yml`: Kafka (KRaft), Kafka UI, PostgreSQL (5 databases pre-created), Mailpit. Verify it runs.
+- [x] **0.3** `infra/docker-compose.yml`: Kafka (KRaft), Kafka UI, PostgreSQL (5 databases pre-created), Mailpit. Verify it runs. (2026-12-08)
       🧠 Broker, KRaft, listeners; create a topic by hand and send/receive a message in Kafka UI
+      Verified: all containers healthy, Kafka produce/consume round-trip, auto-create rejected, 5 databases present.
+      PostgreSQL is on host port **5433** (5432 is a local install). Hands-on guide: `docs/infra.md`.
 
 ## Phase 1: Shared platform
 
