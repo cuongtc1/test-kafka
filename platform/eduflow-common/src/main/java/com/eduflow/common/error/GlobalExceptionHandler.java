@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -64,6 +65,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return ResponseEntity.status(status)
 				.body(body(status, ex.getMessageKey(), messages.resolve(ex.getMessageKey(), ex.getArgs()), List.of(),
 						request));
+	}
+
+	/**
+	 * A {@code @PreAuthorize} check failed inside a controller. Without this handler the generic one below would turn
+	 * it into a 500.
+	 */
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ApiErrorResponse> handleAccessDenied(AccessDeniedException ex, WebRequest request) {
+		log.debug("Access denied on {}", path(request));
+		HttpStatus status = HttpStatus.FORBIDDEN;
+		return ResponseEntity.status(status).body(body(status, CommonMessageKey.FORBIDDEN, request));
 	}
 
 	@ExceptionHandler(Exception.class)

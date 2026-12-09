@@ -10,9 +10,11 @@ public enum CommonMessageKey implements MessageKey {
 
 	BAD_REQUEST("common.error.badRequest"),
 	CONFLICT("common.error.conflict"),
+	FORBIDDEN("common.error.forbidden"),
 	INTERNAL("common.error.internal"),
 	METHOD_NOT_ALLOWED("common.error.methodNotAllowed"),
 	NOT_FOUND("common.error.notFound"),
+	UNAUTHORIZED("common.error.unauthorized"),
 	VALIDATION_FAILED("common.error.validationFailed"),
 
 	INVALID_EMAIL("common.validation.invalidEmail"),

@@ -23,6 +23,7 @@ import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -115,6 +116,14 @@ class GlobalExceptionHandlerTest {
 				.andExpect(jsonPath("$.fieldErrors").doesNotExist());
 	}
 
+	@Test
+	void accessDeniedIsForbiddenNotInternal() throws Exception {
+		mvc.perform(get("/test/admin-only"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.messageKey").value("common.error.forbidden"))
+				.andExpect(jsonPath("$.message").value("You do not have permission to do this."));
+	}
+
 	record ItemRequest(@NotBlank(message = CommonValidation.REQUIRED) String name,
 			@Size(max = 5, message = CommonValidation.TOO_LONG) String code) {
 	}
@@ -149,6 +158,12 @@ class GlobalExceptionHandlerTest {
 		@GetMapping("/test/rule")
 		String rule() {
 			throw BusinessException.businessRule(CommonMessageKey.CONFLICT);
+		}
+
+		/** What a failed {@code @PreAuthorize} throws. */
+		@GetMapping("/test/admin-only")
+		String adminOnly() {
+			throw new AccessDeniedException("Access Denied");
 		}
 	}
 
