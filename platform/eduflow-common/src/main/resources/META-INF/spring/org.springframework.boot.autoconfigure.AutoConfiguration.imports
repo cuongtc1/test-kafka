@@ -1,1 +1,2 @@
 com.eduflow.common.EduflowCommonAutoConfiguration
+com.eduflow.common.kafka.EduflowKafkaAutoConfiguration
