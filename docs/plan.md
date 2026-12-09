@@ -45,7 +45,10 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         as the business change (a failed Hibernate insert would abort the whole PostgreSQL transaction)
         `ProcessedEventGuard.markProcessed(eventId, consumer)` inside the listener's `@Transactional`; registered when
         the service has a `JdbcTemplate`. 50 tests in common (5 against `postgres:18.7-alpine`), `mvnw verify` green.
-- [ ] **1.4** `eduflow-common` security: JWT filter, `@CurrentUser`
+- [x] **1.4** `eduflow-common` security: JWT filter, `@CurrentUser` (2026-12-09)
+      Spring Security resource server, HS256 `JwtDecoder` with issuer check; claims contract in `JwtClaims`
+      (`sub` = user id, `email`, `name`, `roles`). Services set `eduflow.security.jwt.secret` (32+ chars) and
+      `eduflow.security.public-paths`; role checks with `@PreAuthorize`. 401/403 use `ApiErrorResponse`. 60 tests green.
 
 ## Phase 2: user-service
 
