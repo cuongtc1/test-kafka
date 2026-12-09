@@ -39,10 +39,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         `EduflowKafkaAutoConfiguration`: `DefaultErrorHandler` (`eduflow.kafka.retry.*`, default 3 attempts / 1s) and
         `NewTopics` for every topic + DLT. Consumers use `ErrorHandlingEventEnvelopeDeserializer`.
         43 tests in common (3 against `apache/kafka:4.4.0` in Docker), `mvnw verify` green.
-  - [ ] **1.3c** `processed_event` table (Flyway `V0_1` shipped in common) + guard for idempotent consumers; PostgreSQL Testcontainers test
+  - [x] **1.3c** `processed_event` table (Flyway `V0_1` shipped in common) + guard for idempotent consumers; PostgreSQL Testcontainers test (2026-12-09)
         🧠 Idempotent consumer
         🗄️ A unique constraint as the idempotency guard: native `INSERT ... ON CONFLICT DO NOTHING` in the same transaction
         as the business change (a failed Hibernate insert would abort the whole PostgreSQL transaction)
+        `ProcessedEventGuard.markProcessed(eventId, consumer)` inside the listener's `@Transactional`; registered when
+        the service has a `JdbcTemplate`. 50 tests in common (5 against `postgres:18.7-alpine`), `mvnw verify` green.
 - [ ] **1.4** `eduflow-common` security: JWT filter, `@CurrentUser`
 
 ## Phase 2: user-service
