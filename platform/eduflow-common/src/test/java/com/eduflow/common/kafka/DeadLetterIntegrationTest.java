@@ -32,11 +32,19 @@ import org.springframework.context.annotation.Import;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.test.annotation.DirtiesContext;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.KafkaContainer;
 
-/** Retry and Dead Letter Topic against a real broker. Needs Docker. */
+/**
+ * Retry and Dead Letter Topic against a real broker. Needs Docker.
+ *
+ * <p>
+ * {@code @DirtiesContext}: close the Spring context right after this class, before the container stops. Otherwise the
+ * cached context keeps its listeners polling a broker that no longer exists, slowing down the tests that run next.
+ */
+@DirtiesContext
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
 		"spring.kafka.producer.value-serializer=com.eduflow.common.kafka.EventEnvelopeSerializer",
