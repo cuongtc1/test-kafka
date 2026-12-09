@@ -34,8 +34,11 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         Jackson 3 (`tools.jackson`), ISO dates, unknown fields ignored. Services set
         `spring.kafka.producer.value-serializer` / `consumer.value-deserializer` to the `com.eduflow.common.kafka` classes.
         6 serde tests, `mvnw verify` green.
-  - [ ] **1.3b** Bounded retry + Dead Letter Topic (`<topic>.DLT`), poison messages straight to the DLT; Kafka Testcontainers test
+  - [x] **1.3b** Bounded retry + Dead Letter Topic (`<topic>.DLT`), poison messages straight to the DLT; Kafka Testcontainers test (2026-12-09)
         🧠 Retry, Dead Letter Topic, poison message
+        `EduflowKafkaAutoConfiguration`: `DefaultErrorHandler` (`eduflow.kafka.retry.*`, default 3 attempts / 1s) and
+        `NewTopics` for every topic + DLT. Consumers use `ErrorHandlingEventEnvelopeDeserializer`.
+        43 tests in common (3 against `apache/kafka:4.4.0` in Docker), `mvnw verify` green.
   - [ ] **1.3c** `processed_event` table (Flyway `V0_1` shipped in common) + guard for idempotent consumers; PostgreSQL Testcontainers test
         🧠 Idempotent consumer
         🗄️ A unique constraint as the idempotency guard: native `INSERT ... ON CONFLICT DO NOTHING` in the same transaction
