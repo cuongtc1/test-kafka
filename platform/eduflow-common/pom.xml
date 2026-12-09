@@ -35,6 +35,15 @@
 			<groupId>com.eduflow</groupId>
 			<artifactId>eduflow-contracts</artifactId>
 		</dependency>
+		<!--
+			ProcessedEventGuard needs only JdbcTemplate. Optional: each service brings its own JPA, Flyway and driver
+			starters, and services or tests without a database are not forced to configure one.
+		-->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-jdbc</artifactId>
+			<optional>true</optional>
+		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -55,6 +64,22 @@
 		<dependency>
 			<groupId>org.testcontainers</groupId>
 			<artifactId>testcontainers-kafka</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Run the shared V0_1 migration and the idempotency guard against a real PostgreSQL -->
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
