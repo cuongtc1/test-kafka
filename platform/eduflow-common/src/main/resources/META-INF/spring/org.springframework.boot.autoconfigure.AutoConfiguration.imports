@@ -1,3 +1,4 @@
 com.eduflow.common.EduflowCommonAutoConfiguration
 com.eduflow.common.kafka.EduflowKafkaAutoConfiguration
 com.eduflow.common.idempotency.IdempotencyAutoConfiguration
+com.eduflow.common.security.EduflowSecurityAutoConfiguration
