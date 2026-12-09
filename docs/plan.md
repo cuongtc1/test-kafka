@@ -24,8 +24,10 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 - [x] **1.1** `eduflow-common` errors and messages: `MessageKey`, `BusinessException`, `ApiErrorResponse`, global exception handler, `messages-common.properties`, `MessageKeysConsistencyTest` (2026-12-08)
       Keys are enums implementing `MessageKey`; `MessageCatalogChecker` is itself tested against a deliberately broken file.
       Shared beans come from `EduflowCommonAutoConfiguration`. 27 tests, `mvnw verify` green.
-- [ ] **1.2** `eduflow-contracts`: `EventEnvelope` (eventId, type, version, occurredAt, payload), event records, `EventTopics`
+- [x] **1.2** `eduflow-contracts`: `EventEnvelope` (eventId, type, version, occurredAt, payload), event records, `EventTopics` (2026-12-09)
       🧠 Event envelope, schema version, message key
+      10 payload records behind a sealed `EventPayload`; `EventType` maps type name → version, class, topic.
+      Plain Java (no Spring, no Jackson). Event catalogue: `docs/architecture.md` §4. 14 tests, `mvnw verify` green.
 - [ ] **1.3** `eduflow-common` Kafka: JSON serde, retry + DLT, `processed_event` table for idempotent consumers
       🧠 Retry, Dead Letter Topic, idempotent consumer
       🗄️ A unique constraint as the idempotency guard (insert-or-skip in the same transaction as the business change)

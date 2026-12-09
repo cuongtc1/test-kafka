@@ -63,6 +63,28 @@ The **compensation** (releasing the seat when payment fails) is the heart of the
 
 Topic names are declared in **one place only** (`EventTopics` in the contracts module).
 
+### Event envelope
+
+Every message value is an `EventEnvelope`: `eventId` (UUID, used by consumers to skip duplicates), `type`
+(e.g. `EnrollmentRequested`), `version` (payload schema version), `occurredAt`, and the `payload`.
+`EventType` maps each type name to its version, payload class and topic. The message key comes from the payload.
+
+| Event | Topic | Key | Payload fields |
+|---|---|---|---|
+| `UserRegistered` | user | userId | userId, email, fullName |
+| `CoursePublished` | course | courseId | courseId, title, price, totalSeats |
+| `CourseUpdated` | course | courseId | courseId, title, price, totalSeats, published |
+| `SeatReserved` | course | courseId | enrollmentId, courseId, studentId, price |
+| `SeatRejected` | course | courseId | enrollmentId, courseId, reasonCode |
+| `EnrollmentRequested` | enrollment | enrollmentId | enrollmentId, courseId, studentId |
+| `EnrollmentConfirmed` | enrollment | enrollmentId | enrollmentId, courseId, studentId |
+| `EnrollmentCancelled` | enrollment | enrollmentId | enrollmentId, courseId, studentId, reasonCode |
+| `PaymentCompleted` | payment | enrollmentId | enrollmentId, paymentId, amount |
+| `PaymentFailed` | payment | enrollmentId | enrollmentId, courseId, reasonCode |
+
+`reasonCode` is a message key (`saga.error.*`), never a text. Payloads may only gain optional fields;
+a breaking change bumps `version` and needs an ADR.
+
 ## 5. Kafka concepts covered (in order of appearance)
 
 1. Producer / consumer, topic, partition, message key, offset
