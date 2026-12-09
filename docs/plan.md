@@ -28,9 +28,15 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       🧠 Event envelope, schema version, message key
       10 payload records behind a sealed `EventPayload`; `EventType` maps type name → version, class, topic.
       Plain Java (no Spring, no Jackson). Event catalogue: `docs/architecture.md` §4. 14 tests, `mvnw verify` green.
-- [ ] **1.3** `eduflow-common` Kafka: JSON serde, retry + DLT, `processed_event` table for idempotent consumers
-      🧠 Retry, Dead Letter Topic, idempotent consumer
-      🗄️ A unique constraint as the idempotency guard (insert-or-skip in the same transaction as the business change)
+- **1.3** `eduflow-common` Kafka, split into three steps (one branch each) to keep commits small:
+  - [ ] **1.3a** JSON serializer / deserializer for `EventEnvelope` (payload class resolved from the `type` field)
+        🧠 Serialization, why the value carries its own type
+  - [ ] **1.3b** Bounded retry + Dead Letter Topic (`<topic>.DLT`), poison messages straight to the DLT; Kafka Testcontainers test
+        🧠 Retry, Dead Letter Topic, poison message
+  - [ ] **1.3c** `processed_event` table (Flyway `V0_1` shipped in common) + guard for idempotent consumers; PostgreSQL Testcontainers test
+        🧠 Idempotent consumer
+        🗄️ A unique constraint as the idempotency guard: native `INSERT ... ON CONFLICT DO NOTHING` in the same transaction
+        as the business change (a failed Hibernate insert would abort the whole PostgreSQL transaction)
 - [ ] **1.4** `eduflow-common` security: JWT filter, `@CurrentUser`
 
 ## Phase 2: user-service
