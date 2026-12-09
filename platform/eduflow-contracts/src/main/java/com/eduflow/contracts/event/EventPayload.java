@@ -1,7 +1,7 @@
 package com.eduflow.contracts.event;
 
 /**
- * The business content of an event: what happened, carried inside an {@code EventEnvelope}.
+ * The business content of an event: what happened, carried inside an {@link com.eduflow.contracts.EventEnvelope}.
  *
  * <p>
  * The interface is {@code sealed}: the compiler knows every event, so a consumer that handles all of them can use an
