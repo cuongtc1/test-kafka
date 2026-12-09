@@ -29,8 +29,11 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       10 payload records behind a sealed `EventPayload`; `EventType` maps type name → version, class, topic.
       Plain Java (no Spring, no Jackson). Event catalogue: `docs/architecture.md` §4. 14 tests, `mvnw verify` green.
 - **1.3** `eduflow-common` Kafka, split into three steps (one branch each) to keep commits small:
-  - [ ] **1.3a** JSON serializer / deserializer for `EventEnvelope` (payload class resolved from the `type` field)
+  - [x] **1.3a** JSON serializer / deserializer for `EventEnvelope` (payload class resolved from the `type` field) (2026-12-09)
         🧠 Serialization, why the value carries its own type
+        Jackson 3 (`tools.jackson`), ISO dates, unknown fields ignored. Services set
+        `spring.kafka.producer.value-serializer` / `consumer.value-deserializer` to the `com.eduflow.common.kafka` classes.
+        6 serde tests, `mvnw verify` green.
   - [ ] **1.3b** Bounded retry + Dead Letter Topic (`<topic>.DLT`), poison messages straight to the DLT; Kafka Testcontainers test
         🧠 Retry, Dead Letter Topic, poison message
   - [ ] **1.3c** `processed_event` table (Flyway `V0_1` shipped in common) + guard for idempotent consumers; PostgreSQL Testcontainers test
