@@ -82,6 +82,9 @@ Every message value is an `EventEnvelope`: `eventId` (UUID, used by consumers to
 | `PaymentCompleted` | payment | enrollmentId | enrollmentId, paymentId, amount |
 | `PaymentFailed` | payment | enrollmentId | enrollmentId, courseId, reasonCode |
 
+Money (`price`, `amount`) is always **VND, whole numbers** (`BigDecimal` with scale 0; `NUMERIC(12,0)` in the
+databases). There is a single currency, so events carry no currency field.
+
 `reasonCode` is a message key (`saga.error.*`), never a text. Payloads may only gain optional fields;
 a breaking change bumps `version` and needs an ADR.
 

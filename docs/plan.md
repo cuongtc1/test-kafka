@@ -73,8 +73,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 3: course-service
 
-- [ ] **3.1** Service skeleton + `topic` and `course` tables + Flyway + seed data
+- [x] **3.1** Service skeleton + `topic` and `course` tables + Flyway + seed data (2026-12-10)
       🗄️ `@ManyToOne` (course → topic), `@Enumerated(STRING)`, auditing (`@CreatedDate`, `@LastModifiedDate`)
+      Port 8082, database `course_db`. `CourseStatus` = DRAFT / PUBLISHED / UNPUBLISHED; prices in VND (whole numbers).
+      Seats left = `total_seats - reserved_seats`. Seed: 4 topics, 8 courses (ids `...0101-0104`, `...0201-0208`);
+      "Apache Kafka for Developers" has 3 seats and "UI Design Basics" 1, for the saga demos. No `@Version` yet (5.2).
+      Test containers setup is duplicated from user-service: move it to the common test-jar in a common step.
 - [ ] **3.2** Admin course API (create, edit, publish, unpublish)
       🗄️ Persistence context, **dirty checking** (update without calling save), `@Transactional`, when Hibernate flushes
 - [ ] **3.3** Student catalog API (search, filter, pagination)
