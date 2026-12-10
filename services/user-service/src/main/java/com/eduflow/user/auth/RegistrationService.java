@@ -2,18 +2,20 @@ package com.eduflow.user.auth;
 
 import com.eduflow.common.error.BusinessException;
 import com.eduflow.common.security.Role;
+import com.eduflow.contracts.event.UserRegistered;
 import com.eduflow.user.UserMessageKey;
 import com.eduflow.user.account.UserAccount;
 import com.eduflow.user.account.UserAccountRepository;
 import java.time.Clock;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Creates student accounts (SCR02).
+ * Creates student accounts (SCR02) and announces them with {@code UserRegistered}.
  *
  * <p>
  * A taken email is caught in two layers, both answered with HTTP 409 {@code register.error.emailTaken}:
@@ -29,11 +31,14 @@ public class RegistrationService {
 	private final UserAccountRepository accounts;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
+	private final ApplicationEventPublisher events;
 
-	public RegistrationService(UserAccountRepository accounts, PasswordEncoder passwordEncoder, Clock clock) {
+	public RegistrationService(UserAccountRepository accounts, PasswordEncoder passwordEncoder, Clock clock,
+			ApplicationEventPublisher events) {
 		this.accounts = accounts;
 		this.passwordEncoder = passwordEncoder;
 		this.clock = clock;
+		this.events = events;
 	}
 
 	@Transactional
@@ -44,10 +49,11 @@ public class RegistrationService {
 		}
 		var account = new UserAccount(email, request.fullName(), passwordEncoder.encode(request.password()),
 				Role.STUDENT, clock.instant());
+		UserAccount saved;
 		try {
 			// saveAndFlush, not save: save only queues the INSERT in the persistence context until commit, so a
 			// constraint violation would surface after this method returns, outside this try block.
-			return accounts.saveAndFlush(account);
+			saved = accounts.saveAndFlush(account);
 		}
 		catch (DataIntegrityViolationException ex) {
 			if (violates(ex, UserAccount.EMAIL_UNIQUE_CONSTRAINT)) {
@@ -55,6 +61,9 @@ public class RegistrationService {
 			}
 			throw ex;
 		}
+		// An in-process Spring event, not Kafka yet: UserEventPublisher sends it only if this transaction commits
+		events.publishEvent(new UserRegistered(saved.getId(), saved.getEmail(), saved.getFullName()));
+		return saved;
 	}
 
 	/**

@@ -25,6 +25,15 @@ spring:
     basename: messages,messages-common
   kafka:
     bootstrap-servers: localhost:9092
+    producer:
+      # Key: id of the root entity as text, so all events of one user land on one partition, in order.
+      # Value: the EventEnvelope as JSON (eduflow-common).
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: com.eduflow.common.kafka.EventEnvelopeSerializer
+      acks: all # a send succeeds once every in-sync replica has the record (Kafka default, made explicit)
+      properties:
+        enable.idempotence: true # a producer retry never writes the record twice (Kafka default, made explicit)
+        max.block.ms: 5000 # send() runs on the HTTP thread: give up after 5 s, not 60 s, when the broker is down
 
 eduflow:
   security:
