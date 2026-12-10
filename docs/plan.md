@@ -57,8 +57,13 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       Port 8081, database `user_db`. Entity `UserAccount` (table `app_user`, UUID v7 ids). Dev-only seed lives in
       `db/seed` (drop that Flyway location outside dev): `admin@eduflow.local`, `student1..3@eduflow.local`,
       all with password `Passw0rd!`. Message keys and their consistency test start in 2.2 (no keys yet).
-- [ ] **2.2** Sign-up / login API (issues JWT)
+- [x] **2.2** Sign-up / login API (issues JWT) (2026-12-10)
       🗄️ Spring Data repositories and derived queries (`findByEmail`), handling a unique-constraint violation
+      `POST /api/auth/register` → 201 (no token; the frontend goes to login). Taken email → 409
+      `register.error.emailTaken`, caught by `existsByEmail` and by the `uk_app_user_email` constraint (race).
+      `POST /api/auth/login` → `{accessToken, tokenType, expiresIn, user{id, email, fullName, role}}`; failure → 400
+      `login.error.badCredentials` (not 401, which means "token missing/expired" to the frontend). Token TTL
+      `eduflow.user.token.ttl` (1h). 16 tests in user-service.
 - [ ] **2.3** Publish `UserRegistered`
       🧠 First producer; inspect the message in Kafka UI
 
