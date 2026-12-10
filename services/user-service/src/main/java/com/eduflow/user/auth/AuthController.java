@@ -17,10 +17,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
 	private final RegistrationService registration;
+	private final LoginService login;
+	private final AccessTokenIssuer tokens;
 	private final MessageResolver messages;
 
-	public AuthController(RegistrationService registration, MessageResolver messages) {
+	public AuthController(RegistrationService registration, LoginService login, AccessTokenIssuer tokens,
+			MessageResolver messages) {
 		this.registration = registration;
+		this.login = login;
+		this.tokens = tokens;
 		this.messages = messages;
 	}
 
@@ -31,5 +36,13 @@ public class AuthController {
 		UserMessageKey key = UserMessageKey.REGISTER_CREATED;
 		return new RegisterResponse(account.getId(), account.getEmail(), account.getFullName(), key.code(),
 				messages.resolve(key));
+	}
+
+	@PostMapping("/login")
+	public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+		UserAccount account = login.authenticate(request);
+		AccessTokenIssuer.AccessToken token = tokens.issue(account);
+		return new LoginResponse(token.value(), "Bearer", token.ttl().toSeconds(), new LoginResponse.User(
+				account.getId(), account.getEmail(), account.getFullName(), account.getRole()));
 	}
 }

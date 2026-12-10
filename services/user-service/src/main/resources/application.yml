@@ -32,6 +32,9 @@ eduflow:
       secret: dev-only-jwt-secret-change-me-0123456789
     public-paths:
       - /api/auth/** # sign-up and login: the caller has no token yet
+  user:
+    token:
+      ttl: 1h # access token lifetime; no refresh token, the user logs in again
 
 logging:
   level:
