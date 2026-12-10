@@ -64,8 +64,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       `POST /api/auth/login` → `{accessToken, tokenType, expiresIn, user{id, email, fullName, role}}`; failure → 400
       `login.error.badCredentials` (not 401, which means "token missing/expired" to the frontend). Token TTL
       `eduflow.user.token.ttl` (1h). 16 tests in user-service.
-- [ ] **2.3** Publish `UserRegistered`
+- [x] **2.3** Publish `UserRegistered` (2026-12-10)
       🧠 First producer; inspect the message in Kafka UI
+      Sent from a `@TransactionalEventListener(AFTER_COMMIT)` (`UserEventPublisher`), key = userId, async send with
+      a logging callback. Dual write: a rolled-back sign-up publishes nothing, but with Kafka down the user is saved
+      and the event is lost (logged as `LOST event ...`). Revisit user-service when the outbox exists (5.1).
+      Integration tests now share one PostgreSQL + Kafka context (`@IntegrationTest`). 19 tests in user-service.
 
 ## Phase 3: course-service
 
