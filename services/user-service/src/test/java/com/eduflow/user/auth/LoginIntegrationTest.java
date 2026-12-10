@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.eduflow.common.security.AuthenticatedUser;
 import com.eduflow.common.security.JwtUserConverter;
 import com.eduflow.common.security.Role;
+import com.eduflow.user.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import java.time.Duration;
 import java.util.Set;
@@ -17,32 +18,20 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** {@code POST /api/auth/login} with the seed accounts (password {@code Passw0rd!}), against a real PostgreSQL. */
-@DirtiesContext
-@Testcontainers
-@SpringBootTest(properties = "eduflow.kafka.topics.create=false")
+@IntegrationTest
 class LoginIntegrationTest {
 
 	private static final UUID STUDENT1_ID = UUID.fromString("00000000-0000-7000-8000-000000000011");
-
-	@Container
-	@ServiceConnection
-	static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.7-alpine");
 
 	@Autowired
 	private WebApplicationContext context;

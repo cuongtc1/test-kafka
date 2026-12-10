@@ -9,28 +9,16 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Starts the whole service against a real PostgreSQL. The context only starts if Flyway's schema matches the
  * entities ({@code ddl-auto: validate}), so a successful start is itself the first check.
  */
-@DirtiesContext
-@Testcontainers
-@SpringBootTest(properties = "eduflow.kafka.topics.create=false")
+@IntegrationTest
 class UserServiceApplicationTest {
-
-	@Container
-	@ServiceConnection
-	static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.7-alpine");
 
 	@Autowired
 	private UserAccountRepository repository;
@@ -48,7 +36,10 @@ class UserServiceApplicationTest {
 
 	@Test
 	void theSeedHasOneAdminAndThreeStudentsWithTheDevPassword() {
-		List<UserAccount> users = repository.findAll();
+		// Other test classes add users to the same database: keep only the seed accounts
+		List<UserAccount> users = repository.findAll().stream()
+				.filter(user -> user.getEmail().endsWith("@eduflow.local"))
+				.toList();
 
 		assertThat(users).extracting(UserAccount::getRole)
 				.containsExactlyInAnyOrder(Role.ADMIN, Role.STUDENT, Role.STUDENT, Role.STUDENT);
