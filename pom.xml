@@ -21,6 +21,7 @@
 	<modules>
 		<module>platform/eduflow-contracts</module>
 		<module>platform/eduflow-common</module>
+		<module>services/user-service</module>
 	</modules>
 
 	<properties>

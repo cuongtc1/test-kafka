@@ -1,0 +1,37 @@
+# user-service, local development settings. Every secret here is a dev-only dummy value.
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/user_db # infra/docker-compose.yml (5433: 5432 is a local install)
+    username: eduflow
+    password: eduflow
+  jpa:
+    # Close the database connection when the transaction ends, not at the end of the HTTP request:
+    # lazy loading outside a transaction then fails loudly instead of firing hidden queries from the controller.
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema; Hibernate only checks that the entities match it
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    # db/migration: schema (plus V0_1 processed_event from eduflow-common). db/seed: demo accounts, dev only.
+    locations: classpath:db/migration,classpath:db/seed
+  messages:
+    basename: messages,messages-common
+  kafka:
+    bootstrap-servers: localhost:9092
+
+eduflow:
+  security:
+    jwt:
+      secret: dev-only-jwt-secret-change-me-0123456789
+
+logging:
+  level:
+    org.hibernate.SQL: debug # every SQL statement Hibernate sends
+    org.hibernate.orm.jdbc.bind: trace # the values bound to its parameters
