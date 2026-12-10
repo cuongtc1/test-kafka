@@ -52,8 +52,11 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 2: user-service
 
-- [ ] **2.1** Service skeleton: Spring Boot, PostgreSQL, Flyway, seed data (1 admin, 3 students)
+- [x] **2.1** Service skeleton: Spring Boot, PostgreSQL, Flyway, seed data (1 admin, 3 students) (2026-12-10)
       🗄️ First entity (`@Entity`, `@Id`, generated ids), Flyway + `ddl-auto=validate`, `open-in-view=false`, SQL logging
+      Port 8081, database `user_db`. Entity `UserAccount` (table `app_user`, UUID v7 ids). Dev-only seed lives in
+      `db/seed` (drop that Flyway location outside dev): `admin@eduflow.local`, `student1..3@eduflow.local`,
+      all with password `Passw0rd!`. Message keys and their consistency test start in 2.2 (no keys yet).
 - [ ] **2.2** Sign-up / login API (issues JWT)
       🗄️ Spring Data repositories and derived queries (`findByEmail`), handling a unique-constraint violation
 - [ ] **2.3** Publish `UserRegistered`
