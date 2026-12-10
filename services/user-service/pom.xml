@@ -50,6 +50,12 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- MockMvc with the real security filter chain (springSecurity()) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<!-- AbstractMessageKeysConsistencyTest (docs/rules/messages.md, section 6) -->
 		<dependency>
 			<groupId>com.eduflow</groupId>

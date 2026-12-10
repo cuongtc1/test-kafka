@@ -30,6 +30,8 @@ eduflow:
   security:
     jwt:
       secret: dev-only-jwt-secret-change-me-0123456789
+    public-paths:
+      - /api/auth/** # sign-up and login: the caller has no token yet
 
 logging:
   level:
