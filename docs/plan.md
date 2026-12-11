@@ -85,8 +85,13 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       `GET /api/topics` (any logged-in user). Rules in `Course`: end ≥ start (400), total seats ≥ reserved (422),
       publish from DRAFT/UNPUBLISHED, unpublish from PUBLISHED (409). Editing is allowed in every status.
       **The admin course list moved to 3.3** (pagination + N+1 belong there). 22 tests in course-service.
-- [ ] **3.3** Student catalog API (search, filter, pagination)
+- [x] **3.3** Student catalog API (search, filter, pagination) (2026-12-11)
       🗄️ `Pageable`, dynamic filters (Specifications), DTO projections; see an **N+1 query** in the SQL log and fix it with `JOIN FETCH`
+      `GET /api/courses` (published only, `q` on title/instructor, `topicId`, soonest start first, 12 per page, max 50)
+      and `GET /api/courses/{id}` (404 unless published); login required. `GET /api/admin/courses` adds a `status`
+      filter, newest first. Sort is fixed server-side (id as tie-breaker); pages use the `via-dto` JSON shape.
+      Topic fetched by an `@EntityGraph` (list) and a JPQL `join fetch` (detail). `CourseQueriesTest` counts
+      statements: N+1, fetch join, DTO projection. 34 tests in course-service.
 - [ ] **3.4** Publish `CoursePublished` / `CourseUpdated`
 
 ## Phase 4: Frontend foundations
