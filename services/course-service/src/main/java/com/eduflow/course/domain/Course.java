@@ -1,5 +1,7 @@
 package com.eduflow.course.domain;
 
+import com.eduflow.common.error.BusinessException;
+import com.eduflow.course.CourseMessageKey;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -87,6 +89,23 @@ public class Course {
 
 	public Course(Topic topic, String title, String description, String instructor, BigDecimal price, int totalSeats,
 			LocalDate startsOn, LocalDate endsOn) {
+		this.reservedSeats = 0;
+		this.status = CourseStatus.DRAFT;
+		update(topic, title, description, instructor, price, totalSeats, startsOn, endsOn);
+	}
+
+	/**
+	 * Changes the details, in any status. There is no {@code save()} after this: the entity is managed, so Hibernate
+	 * compares it with the snapshot taken when it was loaded and writes an UPDATE at the next flush (dirty checking).
+	 */
+	public void update(Topic topic, String title, String description, String instructor, BigDecimal price,
+			int totalSeats, LocalDate startsOn, LocalDate endsOn) {
+		if (endsOn.isBefore(startsOn)) {
+			throw BusinessException.badRequest(CourseMessageKey.ADMIN_ENDS_BEFORE_STARTS);
+		}
+		if (totalSeats < reservedSeats) {
+			throw BusinessException.businessRule(CourseMessageKey.ADMIN_SEATS_BELOW_RESERVED, reservedSeats);
+		}
 		this.topic = topic;
 		this.title = title.trim();
 		this.description = description.trim();
@@ -95,8 +114,22 @@ public class Course {
 		this.totalSeats = totalSeats;
 		this.startsOn = startsOn;
 		this.endsOn = endsOn;
-		this.reservedSeats = 0;
-		this.status = CourseStatus.DRAFT;
+	}
+
+	/** Puts a draft or unpublished course in the catalog. */
+	public void publish() {
+		if (status == CourseStatus.PUBLISHED) {
+			throw BusinessException.conflict(CourseMessageKey.ADMIN_ALREADY_PUBLISHED);
+		}
+		status = CourseStatus.PUBLISHED;
+	}
+
+	/** Hides a published course. Existing enrollments are not touched. */
+	public void unpublish() {
+		if (status != CourseStatus.PUBLISHED) {
+			throw BusinessException.conflict(CourseMessageKey.ADMIN_NOT_PUBLISHED);
+		}
+		status = CourseStatus.UNPUBLISHED;
 	}
 
 	public int getSeatsLeft() {

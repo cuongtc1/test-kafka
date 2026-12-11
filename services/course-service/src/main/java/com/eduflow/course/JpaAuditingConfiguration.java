@@ -1,6 +1,7 @@
 package com.eduflow.course;
 
 import java.time.Clock;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,8 +17,12 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 @EnableJpaAuditing(dateTimeProviderRef = "auditingDateTimeProvider")
 public class JpaAuditingConfiguration {
 
+	/**
+	 * Truncated to microseconds, the precision of PostgreSQL's {@code TIMESTAMPTZ}: the value the API answers with is
+	 * then exactly the one stored, and read back later.
+	 */
 	@Bean
 	public DateTimeProvider auditingDateTimeProvider(Clock clock) {
-		return () -> Optional.of(clock.instant());
+		return () -> Optional.of(clock.instant().truncatedTo(ChronoUnit.MICROS));
 	}
 }
