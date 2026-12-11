@@ -1,6 +1,9 @@
 package com.eduflow.course.admin;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -125,6 +128,25 @@ class CourseAdminApiTest {
 	}
 
 	@Test
+	void theCourseTableShowsEveryStatusNewestFirst() throws Exception {
+		createdId("Newest Listed");
+
+		list("").andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].title").value("Newest Listed"))
+				.andExpect(jsonPath("$.content[0].status").value("DRAFT"))
+				.andExpect(jsonPath("$.page.size").value(12));
+		list("?status=UNPUBLISHED&q=spreadsheet")
+				.andExpect(jsonPath("$.content[*].title").value(contains("Spreadsheet Tricks")));
+		list("?status=DRAFT")
+				.andExpect(jsonPath("$.content[*].status").value(everyItem(is("DRAFT"))))
+				.andExpect(jsonPath("$.content[*].title").value(hasItem("Product Management 101")));
+		list("?status=ARCHIVED").andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.messageKey").value("common.error.badRequest"));
+		mvc.perform(get("/api/admin/courses").header(HttpHeaders.AUTHORIZATION, tokens.student()))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
 	void anyLoggedInUserCanListTheTopics() throws Exception {
 		mvc.perform(get("/api/topics").header(HttpHeaders.AUTHORIZATION, tokens.student()))
 				.andExpect(status().isOk())
@@ -140,6 +162,10 @@ class CourseAdminApiTest {
 	private ResultActions create(String json) throws Exception {
 		return mvc.perform(post("/api/admin/courses").header(HttpHeaders.AUTHORIZATION, tokens.admin())
 				.contentType(MediaType.APPLICATION_JSON).content(json));
+	}
+
+	private ResultActions list(String query) throws Exception {
+		return mvc.perform(get("/api/admin/courses" + query).header(HttpHeaders.AUTHORIZATION, tokens.admin()));
 	}
 
 	private ResultActions action(String id, String action) throws Exception {
