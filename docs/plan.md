@@ -79,8 +79,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       Seats left = `total_seats - reserved_seats`. Seed: 4 topics, 8 courses (ids `...0101-0104`, `...0201-0208`);
       "Apache Kafka for Developers" has 3 seats and "UI Design Basics" 1, for the saga demos. No `@Version` yet (5.2).
       Test containers setup is duplicated from user-service: move it to the common test-jar in a common step.
-- [ ] **3.2** Admin course API (create, edit, publish, unpublish)
+- [x] **3.2** Admin course API (create, edit, publish, unpublish) (2026-12-11)
       🗄️ Persistence context, **dirty checking** (update without calling save), `@Transactional`, when Hibernate flushes
+      `/api/admin/courses/{id}` get / `PUT`, `POST` create, `POST .../publish` and `.../unpublish` (ADMIN only);
+      `GET /api/topics` (any logged-in user). Rules in `Course`: end ≥ start (400), total seats ≥ reserved (422),
+      publish from DRAFT/UNPUBLISHED, unpublish from PUBLISHED (409). Editing is allowed in every status.
+      **The admin course list moved to 3.3** (pagination + N+1 belong there). 22 tests in course-service.
 - [ ] **3.3** Student catalog API (search, filter, pagination)
       🗄️ `Pageable`, dynamic filters (Specifications), DTO projections; see an **N+1 query** in the SQL log and fix it with `JOIN FETCH`
 - [ ] **3.4** Publish `CoursePublished` / `CourseUpdated`
