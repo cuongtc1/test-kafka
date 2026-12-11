@@ -19,6 +19,12 @@ spring:
   flyway:
     # db/migration: schema (plus V0_1 processed_event from eduflow-common). db/seed: demo data, dev only.
     locations: classpath:db/migration,classpath:db/seed
+  data:
+    web:
+      pageable:
+        default-page-size: 12 # fills a 3- or 4-column card grid
+        max-page-size: 50 # ?size=1000 is silently capped
+        serialization-mode: via-dto # Page as {"content": [...], "page": {...}}, not the internal PageImpl fields
   messages:
     basename: messages,messages-common
   kafka:
