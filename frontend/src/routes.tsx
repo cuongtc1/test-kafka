@@ -1,0 +1,61 @@
+import { createBrowserRouter } from "react-router"
+import { HomeRedirect, PublicOnly, RequireRole } from "@/auth/guards"
+import { AppLayout } from "@/layout/AppLayout"
+import { AuthLayout } from "@/layout/AuthLayout"
+import { ComingSoon } from "@/pages/ComingSoon"
+import { NotFound } from "@/pages/NotFound"
+
+/**
+ * Every screen of docs/screens.md. Guards and layouts are "layout routes" (no path of their own): a parent renders,
+ * then its matching child appears where the parent puts <Outlet />.
+ */
+export const router = createBrowserRouter([
+	{ path: "/", element: <HomeRedirect /> },
+	{
+		element: <PublicOnly />,
+		children: [
+			{
+				element: <AuthLayout />,
+				children: [
+					{ path: "/login", element: <ComingSoon code="SCR01" title="Log in" step="4.3" /> },
+					{ path: "/register", element: <ComingSoon code="SCR02" title="Sign up" step="4.3" /> },
+				],
+			},
+		],
+	},
+	{
+		element: <RequireRole role="STUDENT" />,
+		children: [
+			{
+				element: <AppLayout />,
+				children: [
+					{ path: "/courses", element: <ComingSoon code="SCR03" title="Course catalog" step="4.4" /> },
+					{ path: "/courses/:id", element: <ComingSoon code="SCR04" title="Course detail" step="4.4" /> },
+					{ path: "/my-courses", element: <ComingSoon code="SCR05" title="My courses" step="5.6" /> },
+					{ path: "/notifications", element: <ComingSoon code="SCR06" title="Notifications" step="6.2" /> },
+				],
+			},
+		],
+	},
+	{
+		element: <RequireRole role="ADMIN" />,
+		children: [
+			{
+				element: <AppLayout />,
+				children: [
+					{ path: "/admin", element: <ComingSoon code="SCR07" title="Dashboard" step="7.1" /> },
+					{
+						path: "/admin/courses",
+						element: <ComingSoon code="SCR08" title="Course management" step="4.5" />,
+					},
+					{
+						path: "/admin/enrollments",
+						element: <ComingSoon code="SCR09" title="Enrollment management" step="7.2" />,
+					},
+					{ path: "/admin/events", element: <ComingSoon code="SCR10" title="Kafka monitor" step="6.3" /> },
+				],
+			},
+		],
+	},
+	{ path: "*", element: <NotFound /> },
+])

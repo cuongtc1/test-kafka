@@ -30,6 +30,7 @@ export const messages = {
 	// COMMON - shared by many screens
 	// ================================================================
 	"common.error.network": "Cannot reach the server. Check your connection and try again.",
+	"common.error.pageNotFound": "This page does not exist.",
 	"common.error.unexpected": "Something went wrong. Please try again later.",
 } as const satisfies Record<string, string>
 
