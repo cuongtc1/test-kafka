@@ -1,0 +1,7 @@
+{
+	"$schema": "https://json.schemastore.org/prettierrc",
+	"useTabs": true,
+	"semi": false,
+	"printWidth": 120,
+	"overrides": [{ "files": ["*.yml", "*.yaml"], "options": { "useTabs": false, "tabWidth": 2 } }]
+}

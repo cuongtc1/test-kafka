@@ -1,0 +1,5 @@
+# Generated: left exactly as their tool wrote them (AGENTS.md Rule 1)
+package-lock.json
+dist
+# shadcn components, written by `npx shadcn add`: keeping them as generated makes updates easy to diff
+src/components/ui
