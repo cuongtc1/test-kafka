@@ -1,0 +1,46 @@
+# enrollment-service, local development settings. Every secret here is a dev-only dummy value.
+server:
+  port: 8083
+
+spring:
+  application:
+    name: enrollment-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/enrollment_db # infra/docker-compose.yml (5433: 5432 is a local install)
+    username: eduflow
+    password: eduflow
+  jpa:
+    open-in-view: false # the connection is released when the transaction ends, not after the HTTP response
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema; Hibernate only checks that the entities match it
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    # db/migration: schema, after the shared V0_x migrations of eduflow-common (processed_event, outbox_event).
+    # No seed: enrollments are created by students.
+    locations: classpath:db/migration
+    out-of-order: true # same setting as the other services, for future shared migrations
+  messages:
+    basename: messages,messages-common
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # Events leave through the outbox (eduflow-common), which sends the stored JSON with these settings.
+      # Key: enrollment id, so every event of one enrollment lands on one partition, in order.
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: com.eduflow.common.kafka.EventEnvelopeSerializer
+      acks: all # a send succeeds once every in-sync replica has the record (Kafka default, made explicit)
+      properties:
+        enable.idempotence: true # a producer retry never writes the record twice (Kafka default, made explicit)
+        max.block.ms: 5000 # the relay waits at most 5 s for a broker that is down, then retries later
+
+eduflow:
+  security:
+    jwt:
+      secret: dev-only-jwt-secret-change-me-0123456789 # must equal user-service's, which signs the tokens
+
+logging:
+  level:
+    org.hibernate.SQL: debug # every SQL statement Hibernate sends
+    org.hibernate.orm.jdbc.bind: trace # the values bound to its parameters

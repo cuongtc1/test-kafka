@@ -23,6 +23,7 @@
 		<module>platform/eduflow-common</module>
 		<module>services/user-service</module>
 		<module>services/course-service</module>
+		<module>services/enrollment-service</module>
 	</modules>
 
 	<properties>
