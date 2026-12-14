@@ -46,6 +46,12 @@ export const messages = {
 	"catalog.info.noResults": "No course matches your search. Try other words or another topic.",
 
 	// ================================================================
+	// SCR04 - Course detail (course-detail)
+	// ================================================================
+	"course-detail.success.enrollRequested":
+		"Your enrollment in {0} was received. You will be notified once your seat is confirmed.",
+
+	// ================================================================
 	// SCR08 - Course management (course-admin)
 	// ================================================================
 	"course-admin.confirm.unpublish": "Students will no longer find {0} in the catalog. Existing enrollments are kept.",

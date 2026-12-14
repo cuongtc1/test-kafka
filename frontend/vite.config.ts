@@ -5,6 +5,7 @@ import { defineConfig } from "vite"
 
 const USER_SERVICE = "http://localhost:8081"
 const COURSE_SERVICE = "http://localhost:8082"
+const ENROLLMENT_SERVICE = "http://localhost:8083"
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -21,6 +22,7 @@ export default defineConfig({
 			"/api/courses": COURSE_SERVICE,
 			"/api/admin/courses": COURSE_SERVICE,
 			"/api/topics": COURSE_SERVICE,
+			"/api/enrollments": ENROLLMENT_SERVICE,
 		},
 	},
 })
