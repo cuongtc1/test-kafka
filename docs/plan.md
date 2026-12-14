@@ -167,7 +167,15 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       save losing the race answers 409 `course-admin.error.changedMeanwhile`. Tests: deterministic lost-update demo,
       redelivery, 5 students for 2 seats (7 version retries seen). Live: the 5.1b request got its seat on first start;
       two students for the last seat of UI Design Basics → one SeatReserved, one SeatRejected. 45 tests in course-service.
-- [ ] **5.3** payment-service: simulated payment with a configurable failure rate → `PaymentCompleted` / `PaymentFailed`
+- [x] **5.3** payment-service: simulated payment with a configurable failure rate → `PaymentCompleted` / `PaymentFailed`
+      (2026-12-14)
+      Port 8084, payment_db, group `payment-service` on `eduflow.course.events` (3 threads, only `SeatReserved`).
+      The failure rate lives in `payment_setting` (default 0.20), read on every charge; admins change it through
+      `GET/PUT /api/admin/payments/failure-rate`. The gateway call (2 s, `eduflow.payment.delay`) runs outside any
+      transaction; the payment row, the `processed_event` mark and the answer in the outbox share one. Declines pick
+      `saga.error.paymentDeclined`, `insufficientFunds` or `cardExpired` at random. Live: the two seats reserved in 5.2
+      were charged on first start; with the rate at 1, request → PaymentFailed took ~3.2 s across three services.
+      13 tests in payment-service.
 - [ ] **5.4** Completion and compensation: enrollment updates status, course releases the seat when payment fails
       🧠 Saga, compensation
       🗄️ Transaction boundaries inside a Kafka listener (DB commit vs offset commit)
