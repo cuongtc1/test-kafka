@@ -92,7 +92,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       filter, newest first. Sort is fixed server-side (id as tie-breaker); pages use the `via-dto` JSON shape.
       Topic fetched by an `@EntityGraph` (list) and a JPQL `join fetch` (detail). `CourseQueriesTest` counts
       statements: N+1, fetch join, DTO projection. 34 tests in course-service.
-- [ ] **3.4** Publish `CoursePublished` / `CourseUpdated`
+- [x] **3.4** Publish `CoursePublished` / `CourseUpdated` (2026-12-14)
+      Only changes students can see: publish → `CoursePublished`, unpublish → `CourseUpdated(published=false)`, edit of
+      a published course → `CourseUpdated(published=true)`. Drafts and unpublished courses send nothing (the next
+      `CoursePublished` carries the full state). `CourseAdminService` raises the Spring event; `CourseEventPublisher`
+      (a copy of `UserEventPublisher`, same dual-write gap) sends it after commit, key = courseId, so all events of a
+      course land on one partition, in order. Replace both publishers with the outbox in 5.1. 36 tests in course-service.
 
 ## Phase 4: Frontend foundations
 
