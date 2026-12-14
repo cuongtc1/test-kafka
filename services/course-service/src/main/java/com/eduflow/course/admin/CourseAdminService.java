@@ -22,6 +22,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -106,8 +107,15 @@ public class CourseAdminService {
 	private Course change(UUID id, Consumer<Course> change) {
 		Course course = find(id);
 		change.accept(course);
-		// Flush now rather than at commit: @LastModifiedDate is set just before the UPDATE, and the answer must show it
-		courses.flush();
+		try {
+			// Flush now rather than at commit: @LastModifiedDate is set just before the UPDATE, and the answer must
+			// show it. It is also where the @Version check runs, so a conflict can still become a clear 409 here.
+			courses.flush();
+		}
+		catch (ObjectOptimisticLockingFailureException e) {
+			// A seat was reserved (or another admin saved) between our read and our UPDATE
+			throw BusinessException.conflict(CourseMessageKey.ADMIN_CHANGED_MEANWHILE);
+		}
 		return course;
 	}
 

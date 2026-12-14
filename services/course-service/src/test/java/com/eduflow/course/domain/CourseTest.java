@@ -29,6 +29,31 @@ class CourseTest {
 	}
 
 	@Test
+	void onlyAPublishedCourseTakesEnrollments() {
+		Course course = course(20);
+		assertThat(course.isOpenForEnrollment()).isFalse();
+
+		course.publish();
+		assertThat(course.isOpenForEnrollment()).isTrue();
+
+		course.unpublish();
+		assertThat(course.isOpenForEnrollment()).isFalse();
+	}
+
+	@Test
+	void reservingTakesOneSeatUntilNoneIsLeft() {
+		Course course = course(2);
+
+		course.reserveSeat();
+		course.reserveSeat();
+
+		assertThat(course.getReservedSeats()).isEqualTo(2);
+		assertThat(course.getSeatsLeft()).isZero();
+		assertThatThrownBy(course::reserveSeat).as("the caller must reject instead")
+				.isInstanceOf(IllegalStateException.class);
+	}
+
+	@Test
 	void theEndDateMayNotComeBeforeTheStartDate() {
 		assertThatThrownBy(() -> new Course(topic, "Java", "Basics", "Minh", BigDecimal.TEN, 10, END, START))
 				.satisfies(thrown -> isError(thrown, ErrorType.BAD_REQUEST, CourseMessageKey.ADMIN_ENDS_BEFORE_STARTS));

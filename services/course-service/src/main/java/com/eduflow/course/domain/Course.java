@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -83,6 +84,15 @@ public class Course {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
+	/**
+	 * Optimistic locking. Hibernate adds it to every UPDATE: {@code ... SET version = 8 WHERE id = ? AND version = 7}.
+	 * If another transaction changed the course since it was read, no row matches and Hibernate throws an
+	 * {@code OptimisticLockException} instead of silently overwriting that change (a "lost update", e.g. two students
+	 * both taking the last seat). No lock is held while reading: conflicts are detected, not prevented.
+	 */
+	@Version
+	private long version;
+
 	/** For Hibernate only. */
 	protected Course() {
 	}
@@ -130,6 +140,22 @@ public class Course {
 			throw BusinessException.conflict(CourseMessageKey.ADMIN_NOT_PUBLISHED);
 		}
 		status = CourseStatus.UNPUBLISHED;
+	}
+
+	/** Only published courses take enrollments. */
+	public boolean isOpenForEnrollment() {
+		return status == CourseStatus.PUBLISHED;
+	}
+
+	/**
+	 * Takes one seat for an enrollment. The caller checks {@link #getSeatsLeft()} first and rejects the enrollment when
+	 * it is 0; reaching here without a seat is a programming error.
+	 */
+	public void reserveSeat() {
+		if (getSeatsLeft() <= 0) {
+			throw new IllegalStateException("No seat left in course " + id);
+		}
+		reservedSeats++;
 	}
 
 	public int getSeatsLeft() {

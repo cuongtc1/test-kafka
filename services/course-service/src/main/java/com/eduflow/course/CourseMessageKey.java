@@ -6,6 +6,7 @@ import com.eduflow.common.message.MessageKey;
 public enum CourseMessageKey implements MessageKey {
 
 	ADMIN_ALREADY_PUBLISHED("course-admin.error.alreadyPublished"),
+	ADMIN_CHANGED_MEANWHILE("course-admin.error.changedMeanwhile"),
 	ADMIN_ENDS_BEFORE_STARTS("course-admin.error.endsBeforeStarts"),
 	ADMIN_NOT_PUBLISHED("course-admin.error.notPublished"),
 	ADMIN_SEATS_BELOW_RESERVED("course-admin.error.seatsBelowReserved"),
