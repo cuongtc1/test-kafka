@@ -112,7 +112,11 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       token and shows the backend's message, or `common.error.network` when the service is unreachable. Dev proxy by
       path prefix: `/api/auth` → 8081; `/api/courses`, `/api/admin/courses`, `/api/topics` → 8082 (add new prefixes
       with each service). Checked in headless Edge: redirects per role, layout. 20 frontend tests.
-- [ ] **4.3** SCR01 Login, SCR02 Sign-up
+- [x] **4.3** SCR01 Login, SCR02 Sign-up (2026-12-14)
+      Plain React state forms (no form library) with shadcn card/input/label; sonner toasts for action results. Client
+      checks mirror `RegisterRequest`; backend field errors show under each input, other errors as toasts. After login
+      the guard returns to the page that asked for it; after sign-up the login opens with the email filled in. Dev builds
+      show the seed accounts. Checked end to end in headless Edge (9 scenarios). 26 frontend tests.
 - [ ] **4.4** SCR03 Catalog, SCR04 Course detail
 - [ ] **4.5** SCR08 Course management
 
