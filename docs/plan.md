@@ -142,8 +142,14 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         lock so only one instance relays. user-service and course-service set `spring.flyway.out-of-order` (their dev
         databases already ran V1). Checked on the dev course_db: V0_2 applied out of order, a row inserted by hand was
         on `eduflow.course.events` ~300 ms later. 71 tests in common.
-  - [ ] **5.1b** enrollment-service skeleton + `POST /api/enrollments` (`PENDING`, one active enrollment per student
+  - [x] **5.1b** enrollment-service skeleton + `POST /api/enrollments` (`PENDING`, one active enrollment per student
         and course) → `EnrollmentRequested` through the outbox; the course is checked by the saga, not by REST
+        (2026-12-14)
+        Port 8083, enrollment_db. 202 Accepted (the saga answers later); the student comes from the token. A partial
+        unique index (`status IN ('PENDING', 'CONFIRMED')`) backs the 409: `saveAndFlush` makes a racing duplicate
+        fail inside the method, where it becomes the same 409. The Enroll button of SCR04 now sends the request.
+        Checked live: PENDING row, `EnrollmentRequested` on `eduflow.enrollment.events` ~0.8 s later, second click 409.
+        11 tests in enrollment-service.
   - [ ] **5.1c** user-service and course-service publish through the outbox; remove both after-commit publishers
 - [ ] **5.2** course-service: consume `EnrollmentRequested` → reserve a seat → `SeatReserved` / `SeatRejected`
       🧠 Consumer, consumer group, optimistic locking when decrementing seats
