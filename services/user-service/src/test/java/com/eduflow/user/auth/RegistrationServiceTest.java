@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import com.eduflow.common.error.BusinessException;
 import com.eduflow.common.error.ErrorType;
+import com.eduflow.common.outbox.OutboxWriter;
 import com.eduflow.contracts.event.UserRegistered;
 import com.eduflow.user.UserMessageKey;
 import com.eduflow.user.account.UserAccount;
@@ -22,7 +23,6 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -31,9 +31,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 class RegistrationServiceTest {
 
 	private final UserAccountRepository accounts = mock(UserAccountRepository.class);
-	private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+	private final OutboxWriter outbox = mock(OutboxWriter.class);
 	private final RegistrationService service = new RegistrationService(accounts, new BCryptPasswordEncoder(4),
-			Clock.fixed(Instant.parse("2026-12-10T08:00:00Z"), ZoneOffset.UTC), events);
+			Clock.fixed(Instant.parse("2026-12-10T08:00:00Z"), ZoneOffset.UTC), outbox);
 
 	private final RegisterRequest request = new RegisterRequest("An Nguyen", " An@Example.com ", "Secret123");
 
@@ -48,7 +48,7 @@ class RegistrationServiceTest {
 
 		service.register(request);
 
-		verify(events).publishEvent(new UserRegistered(id, "an@example.com", "An Nguyen"));
+		verify(outbox).add(new UserRegistered(id, "an@example.com", "An Nguyen"));
 	}
 
 	@Test
@@ -57,7 +57,7 @@ class RegistrationServiceTest {
 
 		assertThatThrownBy(() -> service.register(request)).satisfies(RegistrationServiceTest::isEmailTaken);
 		verify(accounts, never()).saveAndFlush(any());
-		verifyNoInteractions(events);
+		verifyNoInteractions(outbox);
 	}
 
 	@Test
@@ -66,7 +66,7 @@ class RegistrationServiceTest {
 		when(accounts.saveAndFlush(any())).thenThrow(integrityError(UserAccount.EMAIL_UNIQUE_CONSTRAINT));
 
 		assertThatThrownBy(() -> service.register(request)).satisfies(RegistrationServiceTest::isEmailTaken);
-		verifyNoInteractions(events);
+		verifyNoInteractions(outbox);
 	}
 
 	@Test

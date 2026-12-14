@@ -1,6 +1,7 @@
 package com.eduflow.user.auth;
 
 import com.eduflow.common.error.BusinessException;
+import com.eduflow.common.outbox.OutboxWriter;
 import com.eduflow.common.security.Role;
 import com.eduflow.contracts.event.UserRegistered;
 import com.eduflow.user.UserMessageKey;
@@ -8,7 +9,6 @@ import com.eduflow.user.account.UserAccount;
 import com.eduflow.user.account.UserAccountRepository;
 import java.time.Clock;
 import org.hibernate.exception.ConstraintViolationException;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,14 +31,14 @@ public class RegistrationService {
 	private final UserAccountRepository accounts;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
-	private final ApplicationEventPublisher events;
+	private final OutboxWriter outbox;
 
 	public RegistrationService(UserAccountRepository accounts, PasswordEncoder passwordEncoder, Clock clock,
-			ApplicationEventPublisher events) {
+			OutboxWriter outbox) {
 		this.accounts = accounts;
 		this.passwordEncoder = passwordEncoder;
 		this.clock = clock;
-		this.events = events;
+		this.outbox = outbox;
 	}
 
 	@Transactional
@@ -61,8 +61,8 @@ public class RegistrationService {
 			}
 			throw ex;
 		}
-		// An in-process Spring event, not Kafka yet: UserEventPublisher sends it only if this transaction commits
-		events.publishEvent(new UserRegistered(saved.getId(), saved.getEmail(), saved.getFullName()));
+		// Saved in the outbox, in this transaction: it reaches Kafka only if the account is committed, and then surely
+		outbox.add(new UserRegistered(saved.getId(), saved.getEmail(), saved.getFullName()));
 		return saved;
 	}
 

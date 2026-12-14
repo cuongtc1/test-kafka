@@ -22,10 +22,14 @@ import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
 
-/** A sign-up reaches the {@code eduflow.user.events} topic of a real broker, read back by a plain consumer. */
+/**
+ * A sign-up reaches the {@code eduflow.user.events} topic of a real broker through the outbox, read back by a plain
+ * consumer.
+ */
 @IntegrationTest
 class UserRegisteredPublishingTest {
 
@@ -37,6 +41,9 @@ class UserRegisteredPublishingTest {
 
 	@Autowired
 	private TransactionTemplate transaction;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	@Autowired
 	private KafkaContainer kafka;
@@ -63,6 +70,8 @@ class UserRegisteredPublishingTest {
 		});
 
 		assertThat(accounts.findById(account.getId())).isEmpty();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM outbox_event WHERE message_key = ?", Integer.class,
+				account.getId().toString())).as("the outbox row was rolled back with the account").isZero();
 		assertThat(readUserEvents(account.getId(), Duration.ofSeconds(3))).isEmpty();
 	}
 

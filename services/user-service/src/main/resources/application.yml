@@ -35,7 +35,7 @@ spring:
       acks: all # a send succeeds once every in-sync replica has the record (Kafka default, made explicit)
       properties:
         enable.idempotence: true # a producer retry never writes the record twice (Kafka default, made explicit)
-        max.block.ms: 5000 # send() runs on the HTTP thread: give up after 5 s, not 60 s, when the broker is down
+        max.block.ms: 5000 # the outbox relay waits at most 5 s for a broker that is down, then retries later
 
 eduflow:
   security:
