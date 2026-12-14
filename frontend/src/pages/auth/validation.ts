@@ -1,7 +1,7 @@
 import { message } from "@/i18n/messages"
+import type { FieldMessages } from "@/lib/api"
 
-/** Field name to the message shown under that field. */
-export type FieldMessages = Partial<Record<string, string>>
+export type { FieldMessages }
 
 export type LoginForm = { email: string; password: string }
 export type RegisterForm = { fullName: string; email: string; password: string }

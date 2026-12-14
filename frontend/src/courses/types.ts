@@ -19,6 +19,28 @@ export type CatalogCourse = {
 /** GET /api/courses/{id}. */
 export type CourseDetail = CatalogCourse & { description: string }
 
+export type CourseStatus = "DRAFT" | "PUBLISHED" | "UNPUBLISHED"
+
+/** GET /api/admin/courses (and every admin answer): every field, whatever the status. */
+export type AdminCourse = CourseDetail & {
+	reservedSeats: number
+	status: CourseStatus
+	createdAt: string
+	updatedAt: string
+}
+
+/** Body of POST /api/admin/courses and PUT /api/admin/courses/{id}. */
+export type CourseRequest = {
+	topicId: string
+	title: string
+	description: string
+	instructor: string
+	price: number
+	totalSeats: number
+	startsOn: string
+	endsOn: string
+}
+
 /** Spring Data's PagedModel (serialization-mode: via-dto). `number` starts at 0. */
 export type Page<T> = {
 	content: T[]

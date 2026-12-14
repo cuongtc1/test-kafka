@@ -21,9 +21,12 @@ export class ApiError extends Error {
 	}
 }
 
-/** The backend's field errors as "field name to message" (the first one per field), for display under each input. */
-export function fieldMessages(error: ApiError): Partial<Record<string, string>> {
-	const result: Partial<Record<string, string>> = {}
+/** Field name to the message shown under that field (a client-side check or a backend field error). */
+export type FieldMessages = Partial<Record<string, string>>
+
+/** The backend's field errors as FieldMessages (the first one per field), for display under each input. */
+export function fieldMessages(error: ApiError): FieldMessages {
+	const result: FieldMessages = {}
 	for (const { field, message: text } of error.fieldErrors) {
 		result[field] ??= text
 	}

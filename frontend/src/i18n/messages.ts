@@ -44,6 +44,20 @@ export const messages = {
 	// SCR03 - Course catalog (catalog)
 	// ================================================================
 	"catalog.info.noResults": "No course matches your search. Try other words or another topic.",
+
+	// ================================================================
+	// SCR08 - Course management (course-admin)
+	// ================================================================
+	"course-admin.confirm.unpublish": "Students will no longer find {0} in the catalog. Existing enrollments are kept.",
+	"course-admin.error.endsBeforeStarts": "The end date must not be before the start date.",
+	"course-admin.info.noResults": "No course matches these filters.",
+	"course-admin.success.created": "{0} was created as a draft. Publish it to show it in the catalog.",
+	"course-admin.success.published": "{0} is now in the catalog.",
+	"course-admin.success.unpublished": "{0} was removed from the catalog.",
+	"course-admin.success.updated": "The changes to {0} were saved.",
+	"course-admin.validation.negativePrice": "Must not be negative.",
+	"course-admin.validation.tooFewSeats": "Must be at least {0}.",
+	"course-admin.validation.wholeAmount": "Must be a whole amount in VND, at most {0} digits.",
 } as const satisfies Record<string, string>
 
 export type MessageKey = keyof typeof messages
