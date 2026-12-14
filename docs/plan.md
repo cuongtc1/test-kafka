@@ -122,7 +122,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       Detail with schedule, seats bar and a disabled Enroll button (enabled in 5.1; the status replaces it in 5.6).
       `useApiGet` (no data library): ignores late answers, keeps data while loading. "Almost full" from 3 seats left.
       Checked in headless Edge, including a draft (404 message) and course-service down (retry). 35 frontend tests.
-- [ ] **4.5** SCR08 Course management
+- [x] **4.5** SCR08 Course management (2026-12-14)
+      Table of every course (status badge, reserved / total seats) with search, topic and status filters in the URL.
+      Create / edit dialog with client checks mirroring `CourseRequest`; backend field errors under the inputs, other
+      errors (e.g. 422 seats below reserved) as toasts. Unpublish asks for confirmation. Checked in headless Edge,
+      and on `eduflow.course.events`: publish, edit while published and unpublish each sent one event; a new draft
+      and the failed save sent none. 45 frontend tests.
 
 ## Phase 5: Enrollment saga (the Kafka core)
 
