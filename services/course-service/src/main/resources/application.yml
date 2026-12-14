@@ -19,6 +19,8 @@ spring:
   flyway:
     # db/migration: schema (plus V0_1 processed_event from eduflow-common). db/seed: demo data, dev only.
     locations: classpath:db/migration,classpath:db/seed
+    # The shared V0_x migrations of eduflow-common may arrive after this service's V1 ran (V0_2 outbox_event)
+    out-of-order: true
   data:
     web:
       pageable:

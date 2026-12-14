@@ -31,7 +31,7 @@ class UserServiceApplicationTest {
 		List<String> versions = jdbc.queryForList(
 				"SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class);
 
-		assertThat(versions).containsExactly("0.1", "1", "1.1");
+		assertThat(versions).containsExactly("0.1", "0.2", "1", "1.1");
 	}
 
 	@Test
