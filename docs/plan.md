@@ -132,8 +132,13 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 ## Phase 5: Enrollment saga (the Kafka core)
 
 - [ ] **5.1** enrollment-service: create a `PENDING` enrollment + **Outbox** → `EnrollmentRequested`
-      🧠 Transactional Outbox
-      🗄️ Two writes (enrollment + outbox row) in one transaction; `TransactionTemplate` vs `@Transactional`
+      Split in three (Rule 3 and Rule 4: the common change is merged first):
+  - [ ] **5.1a** Transactional Outbox in `eduflow-common`: `outbox_event` table, `OutboxWriter`, polling `OutboxRelay`
+        🧠 Transactional Outbox, at-least-once publishing, ordering per key
+        🗄️ Two writes (business row + outbox row) in one transaction; `TransactionTemplate` vs `@Transactional`
+  - [ ] **5.1b** enrollment-service skeleton + `POST /api/enrollments` (`PENDING`, one active enrollment per student
+        and course) → `EnrollmentRequested` through the outbox; the course is checked by the saga, not by REST
+  - [ ] **5.1c** user-service and course-service publish through the outbox; remove both after-commit publishers
 - [ ] **5.2** course-service: consume `EnrollmentRequested` → reserve a seat → `SeatReserved` / `SeatRejected`
       🧠 Consumer, consumer group, optimistic locking when decrementing seats
       🗄️ **Optimistic locking** with `@Version`: two students racing for the last seat, `OptimisticLockException` and retry
