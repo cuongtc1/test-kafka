@@ -1,0 +1,49 @@
+/**
+ * Messages the frontend creates itself: client-side form checks, a server that cannot be reached...
+ * Messages returned by the backend (`message` of a response) are displayed as-is, never rewritten here.
+ *
+ * Same rules as the backend's messages.properties (docs/rules/messages.md):
+ * - key `<area>.<type>.<name>`, `type` one of error | success | info | warning | validation | confirm;
+ * - grouped by area in the order of MESSAGE_AREAS, sorted by type then name inside an area;
+ * - placeholders `{0}`, `{1}`...; no single quote (write "does not").
+ * `messages.test.ts` checks all of this.
+ */
+
+/** `common` first, then the screens in SCR order (docs/screens.md), then `saga`. */
+export const MESSAGE_AREAS = [
+	"common",
+	"login",
+	"register",
+	"catalog",
+	"course-detail",
+	"my-enrollments",
+	"notifications",
+	"dashboard",
+	"course-admin",
+	"enrollment-admin",
+	"event-monitor",
+	"saga",
+] as const
+
+export const messages = {
+	// ================================================================
+	// COMMON - shared by many screens
+	// ================================================================
+	"common.error.network": "Cannot reach the server. Check your connection and try again.",
+	"common.error.unexpected": "Something went wrong. Please try again later.",
+} as const satisfies Record<string, string>
+
+export type MessageKey = keyof typeof messages
+
+/** The text of `key`, with `{0}`, `{1}`... replaced by `args`. */
+export function message(key: MessageKey, ...args: Array<string | number>): string {
+	return format(messages[key], args)
+}
+
+/** Replaces `{0}`, `{1}`... in `text`. A placeholder without an argument is kept as is. */
+export function format(text: string, args: ReadonlyArray<string | number>): string {
+	return text.replace(/\{(\d+)\}/g, (placeholder, index: string) => {
+		const position = Number(index)
+		return position < args.length ? String(args[position]) : placeholder
+	})
+}
