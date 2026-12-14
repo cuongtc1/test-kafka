@@ -28,10 +28,14 @@ import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
 
-/** Course changes reach {@code eduflow.course.events} on a real broker, read back by a plain consumer. */
+/**
+ * Course changes reach {@code eduflow.course.events} on a real broker through the outbox, read back by a plain
+ * consumer.
+ */
 @IntegrationTest
 class CourseEventPublishingTest {
 
@@ -45,6 +49,9 @@ class CourseEventPublishingTest {
 
 	@Autowired
 	private TransactionTemplate transaction;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	@Autowired
 	private KafkaContainer kafka;
@@ -79,11 +86,13 @@ class CourseEventPublishingTest {
 		UUID id = admin.create(request("Ghost course", 20)).id();
 
 		transaction.executeWithoutResult(status -> {
-			admin.publish(id); // joins this transaction: the Spring event waits for its commit
+			admin.publish(id); // joins this transaction, and so does its outbox row
 			status.setRollbackOnly(); // something later in the same transaction failed
 		});
 
 		assertThat(courses.findById(id)).get().extracting(course -> course.getStatus()).isEqualTo(CourseStatus.DRAFT);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM outbox_event WHERE message_key = ?", Integer.class,
+				id.toString())).as("the outbox row was rolled back with the change").isZero();
 		assertThat(readCourseEvents(id, 1, Duration.ofSeconds(3))).isEmpty();
 	}
 

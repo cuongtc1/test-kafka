@@ -6,6 +6,7 @@ import static com.eduflow.course.domain.CourseSpecifications.matchesText;
 
 import com.eduflow.common.error.BusinessException;
 import com.eduflow.common.message.CommonMessageKey;
+import com.eduflow.common.outbox.OutboxWriter;
 import com.eduflow.contracts.event.CoursePublished;
 import com.eduflow.contracts.event.CourseUpdated;
 import com.eduflow.course.CourseMessageKey;
@@ -16,7 +17,6 @@ import com.eduflow.course.domain.Topic;
 import com.eduflow.course.domain.TopicRepository;
 import java.util.UUID;
 import java.util.function.Consumer;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -34,8 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
  * earlier when a query needs up-to-date rows, or when {@code flush()} is called.
  *
  * <p>
- * Changes students can see are announced to the other services ({@code CourseEventPublisher} sends them to Kafka after
- * the commit): publishing, unpublishing, and editing a published course. Drafts and unpublished courses stay private;
+ * Changes students can see are announced to the other services, through the outbox (the event is saved in the same
+ * transaction, and the outbox relay sends it to Kafka): publishing, unpublishing, and editing a published course. Drafts and unpublished courses stay private;
  * the {@link CoursePublished} sent when one is published carries its full state.
  */
 @Service
@@ -46,12 +46,12 @@ public class CourseAdminService {
 
 	private final CourseRepository courses;
 	private final TopicRepository topics;
-	private final ApplicationEventPublisher events;
+	private final OutboxWriter outbox;
 
-	public CourseAdminService(CourseRepository courses, TopicRepository topics, ApplicationEventPublisher events) {
+	public CourseAdminService(CourseRepository courses, TopicRepository topics, OutboxWriter outbox) {
 		this.courses = courses;
 		this.topics = topics;
-		this.events = events;
+		this.outbox = outbox;
 	}
 
 	/** Every status, optionally filtered. Only the page number and size are taken from {@code pageable}. */
@@ -81,7 +81,7 @@ public class CourseAdminService {
 		Course course = change(id, changed -> changed.update(topic, request.title(), request.description(),
 				request.instructor(), request.price(), request.totalSeats(), request.startsOn(), request.endsOn()));
 		if (course.getStatus() == CourseStatus.PUBLISHED) {
-			events.publishEvent(updated(course, true));
+			outbox.add(updated(course, true));
 		}
 		return CourseAdminResponse.of(course);
 	}
@@ -89,8 +89,8 @@ public class CourseAdminService {
 	@Transactional
 	public CourseAdminResponse publish(UUID id) {
 		Course course = change(id, Course::publish);
-		// A plain Spring event inside the transaction: it reaches Kafka only if the transaction commits
-		events.publishEvent(new CoursePublished(course.getId(), course.getTitle(), course.getPrice(),
+		// Saved in the outbox with the change: it reaches Kafka only if the transaction commits
+		outbox.add(new CoursePublished(course.getId(), course.getTitle(), course.getPrice(),
 				course.getTotalSeats()));
 		return CourseAdminResponse.of(course);
 	}
@@ -98,7 +98,7 @@ public class CourseAdminService {
 	@Transactional
 	public CourseAdminResponse unpublish(UUID id) {
 		Course course = change(id, Course::unpublish);
-		events.publishEvent(updated(course, false));
+		outbox.add(updated(course, false));
 		return CourseAdminResponse.of(course);
 	}
 
