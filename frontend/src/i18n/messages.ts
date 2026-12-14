@@ -39,6 +39,11 @@ export const messages = {
 	// SCR02 - Student sign-up (register)
 	// ================================================================
 	"register.validation.passwordTooShort": "Must be at least {0} characters.",
+
+	// ================================================================
+	// SCR03 - Course catalog (catalog)
+	// ================================================================
+	"catalog.info.noResults": "No course matches your search. Try other words or another topic.",
 } as const satisfies Record<string, string>
 
 export type MessageKey = keyof typeof messages

@@ -4,6 +4,8 @@ import { AppLayout } from "@/layout/AppLayout"
 import { AuthLayout } from "@/layout/AuthLayout"
 import { LoginPage } from "@/pages/auth/LoginPage"
 import { RegisterPage } from "@/pages/auth/RegisterPage"
+import { CatalogPage } from "@/pages/catalog/CatalogPage"
+import { CourseDetailPage } from "@/pages/catalog/CourseDetailPage"
 import { ComingSoon } from "@/pages/ComingSoon"
 import { NotFound } from "@/pages/NotFound"
 
@@ -31,8 +33,8 @@ export const router = createBrowserRouter([
 			{
 				element: <AppLayout />,
 				children: [
-					{ path: "/courses", element: <ComingSoon code="SCR03" title="Course catalog" step="4.4" /> },
-					{ path: "/courses/:id", element: <ComingSoon code="SCR04" title="Course detail" step="4.4" /> },
+					{ path: "/courses", element: <CatalogPage /> },
+					{ path: "/courses/:id", element: <CourseDetailPage /> },
 					{ path: "/my-courses", element: <ComingSoon code="SCR05" title="My courses" step="5.6" /> },
 					{ path: "/notifications", element: <ComingSoon code="SCR06" title="Notifications" step="6.2" /> },
 				],
