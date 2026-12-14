@@ -133,9 +133,15 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 - [ ] **5.1** enrollment-service: create a `PENDING` enrollment + **Outbox** → `EnrollmentRequested`
       Split in three (Rule 3 and Rule 4: the common change is merged first):
-  - [ ] **5.1a** Transactional Outbox in `eduflow-common`: `outbox_event` table, `OutboxWriter`, polling `OutboxRelay`
+  - [x] **5.1a** Transactional Outbox in `eduflow-common`: `outbox_event` table, `OutboxWriter`, polling `OutboxRelay`
+        (2026-12-14)
         🧠 Transactional Outbox, at-least-once publishing, ordering per key
         🗄️ Two writes (business row + outbox row) in one transaction; `TransactionTemplate` vs `@Transactional`
+        Shared migration `V0_2` (JSONB envelope, `published_at`; published rows deleted after 7 days). The relay polls
+        every 500 ms, sends rows one by one in id order, stops at the first failure, and holds a PostgreSQL advisory
+        lock so only one instance relays. user-service and course-service set `spring.flyway.out-of-order` (their dev
+        databases already ran V1). Checked on the dev course_db: V0_2 applied out of order, a row inserted by hand was
+        on `eduflow.course.events` ~300 ms later. 71 tests in common.
   - [ ] **5.1b** enrollment-service skeleton + `POST /api/enrollments` (`PENDING`, one active enrollment per student
         and course) → `EnrollmentRequested` through the outbox; the course is checked by the saga, not by REST
   - [ ] **5.1c** user-service and course-service publish through the outbox; remove both after-commit publishers

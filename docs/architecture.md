@@ -129,7 +129,7 @@ What is shared and what is not:
 | Kind | Location | Why |
 |---|---|---|
 | Events (`EnrollmentRequested`...) and topic names | `eduflow-contracts` (shared) | Producers and consumers **must** agree |
-| Error handling, `MessageKey`, `BusinessException`, error response format, Kafka config (retry, DLT, idempotency), JWT validation, `messages-common.properties` | `eduflow-common` (shared) | Technical infrastructure, identical in every service |
+| Error handling, `MessageKey`, `BusinessException`, error response format, Kafka config (retry, DLT, idempotency, transactional outbox), JWT validation, `messages-common.properties` | `eduflow-common` (shared) | Technical infrastructure, identical in every service |
 | REST `*Request` / `*Response` | **Per service** | They are that service's API; sharing them means changing one service breaks another |
 | Entities, repositories, business logic | **Per service** | Each service owns its data |
 | `*Utils` | Per service by default. Move to common only when **≥ 2 services** need the exact same thing and it has no business logic | A bloated common module is the biggest source of conflicts when several agents work in parallel |
