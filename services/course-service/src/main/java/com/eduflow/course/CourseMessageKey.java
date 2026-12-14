@@ -14,7 +14,11 @@ public enum CourseMessageKey implements MessageKey {
 
 	ADMIN_NEGATIVE_PRICE("course-admin.validation.negativePrice"),
 	ADMIN_TOO_FEW_SEATS("course-admin.validation.tooFewSeats"),
-	ADMIN_WHOLE_AMOUNT("course-admin.validation.wholeAmount");
+	ADMIN_WHOLE_AMOUNT("course-admin.validation.wholeAmount"),
+
+	/** Reason codes of {@code SeatRejected}: carried by the event, shown later by enrollment-service. */
+	SAGA_COURSE_UNAVAILABLE("saga.error.courseUnavailable"),
+	SAGA_SEAT_UNAVAILABLE("saga.error.seatUnavailable");
 
 	private final String code;
 
