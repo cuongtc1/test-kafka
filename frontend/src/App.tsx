@@ -1,122 +1,68 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { CircleAlert, CircleCheck, Clock, GraduationCap, Sparkles } from "lucide-react"
+import type { ReactNode } from "react"
+import { Button } from "@/components/ui/button"
 
-function App() {
-  const [count, setCount] = useState(0)
+/**
+ * Placeholder home page: shows the palette and the shadcn setup at work.
+ * Step 4.2 replaces it with the real layout (header, sidebar, router).
+ */
+export default function App() {
+	return (
+		<main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-8 px-6 py-12">
+			<header className="flex items-center gap-3">
+				<span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+					<GraduationCap className="size-7" />
+				</span>
+				<div>
+					<h1 className="font-heading text-3xl font-semibold">EduFlow</h1>
+					<p className="text-muted-foreground">Event-driven course enrollment, built on Kafka.</p>
+				</div>
+			</header>
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+			<section className="flex flex-col gap-3 rounded-xl border bg-card p-6 text-card-foreground">
+				<h2 className="text-lg font-semibold">Buttons</h2>
+				<div className="flex flex-wrap gap-2">
+					<Button>Enroll</Button>
+					<Button variant="secondary">Details</Button>
+					<Button variant="outline">Cancel</Button>
+					<Button variant="ghost">More</Button>
+					<Button variant="destructive">Delete</Button>
+					<Button variant="link">Read the docs</Button>
+				</div>
+			</section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+			<section className="flex flex-col gap-3 rounded-xl border bg-card p-6 text-card-foreground">
+				<h2 className="text-lg font-semibold">Statuses and badges</h2>
+				<p className="text-sm text-muted-foreground">
+					Always text or an icon next to the color, never color alone.
+				</p>
+				<div className="flex flex-wrap gap-2">
+					<Badge className="bg-warning text-warning-foreground" icon={<Clock />}>
+						PENDING
+					</Badge>
+					<Badge className="bg-success text-success-foreground" icon={<CircleCheck />}>
+						CONFIRMED
+					</Badge>
+					<Badge className="bg-destructive text-destructive-foreground" icon={<CircleAlert />}>
+						CANCELLED
+					</Badge>
+					<Badge className="bg-highlight text-highlight-foreground" icon={<Sparkles />}>
+						Almost full
+					</Badge>
+					<Badge className="bg-secondary text-secondary-foreground">Programming</Badge>
+				</div>
+			</section>
+		</main>
+	)
 }
 
-export default App
+function Badge({ className, icon, children }: { className: string; icon?: ReactNode; children: ReactNode }) {
+	return (
+		<span
+			className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium [&_svg]:size-3.5 ${className}`}
+		>
+			{icon}
+			{children}
+		</span>
+	)
+}

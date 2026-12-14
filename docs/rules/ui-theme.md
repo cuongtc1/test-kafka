@@ -14,11 +14,14 @@ Requirement: **bright, friendly, suitable for an education product**. No dark ba
 | `--primary` | Bright indigo | `#4F46E5` | Primary buttons, links, active menu item |
 | `--primary-foreground` | White | `#FFFFFF` | Text on primary buttons |
 | `--secondary` | Light sky | `#E0F2FE` | Secondary buttons, badge backgrounds |
-| `--accent` | Sunny yellow | `#FBBF24` | Highlights: "New", "Almost full" badges (dark `#1E293B` text on it) |
+| `--muted` | Lightest slate | `#F1F5F9` | Quiet backgrounds (table headers, disabled areas) |
+| `--accent` | Very light indigo | `#E0E7FF` | **Hover / focus background** of menu items, ghost buttons, selects (shadcn uses `accent` for this) |
+| (extra) `--highlight` | Sunny yellow | `#FBBF24` | Highlights: "New", "Almost full" badges (dark `#1E293B` text on it) |
 | `--destructive` | Rose red | `#E11D48` | Delete, errors, `CANCELLED` status |
 | (extra) `--success` | Green | `#047857` | `CONFIRMED` status, success toasts |
 | (extra) `--warning` | Orange | `#B45309` | `PENDING` status |
 | `--border` / `--input` | Very light slate | `#E2E8F0` | Borders |
+| `--ring` | Soft indigo | `#A5B4FC` | Focus ring |
 | `--sidebar` | Very light indigo | `#EEF2FF` | Sidebar background |
 
 shadcn declares colors with `oklch(...)`. When installing, convert the hex values above to oklch, keeping the same hue.
@@ -30,4 +33,6 @@ shadcn declares colors with `oklch(...)`. When installing, convert the hex value
   dark text on accent 8.8; secondary text on the background 4.55.
 - Enrollment status is always shown with **text or an icon**, never by color alone.
 - Corner radius `--radius: 0.75rem` for a soft, friendly feel.
-- Use tokens only; never write raw color codes in components.
+- Use tokens only; never write raw color codes in components. Tailwind classes follow the token names: `bg-primary`, `text-muted-foreground`, `bg-success text-success-foreground`, `bg-highlight`...
+- The yellow is `--highlight`, not `--accent`: shadcn paints hovers with `accent`, and yellow hovers everywhere were too loud
+  (decided in step 4.1).
