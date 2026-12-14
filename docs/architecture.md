@@ -8,7 +8,7 @@ to teach many Kafka concepts while still running on a modest machine.
 
 ```
  Browser (React + shadcn, :5173)
-    │  REST + JWT (the Vite dev proxy routes /api/<service> to the right service)
+    │  REST + JWT (the Vite dev proxy forwards each API path prefix to its service: frontend/vite.config.ts)
     ▼
  ┌──────────────┐ ┌──────────────┐ ┌────────────────┐ ┌───────────────┐ ┌──────────────────┐
  │ user-service │ │course-service│ │enrollment-svc  │ │payment-service│ │notification-svc  │

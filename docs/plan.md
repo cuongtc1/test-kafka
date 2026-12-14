@@ -106,7 +106,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       `npm run lint`; Vitest in `npm test`. Palette as oklch tokens in `src/index.css`; the yellow became `--highlight`
       (shadcn uses `--accent` for hovers), `ui-theme.md` updated. `messages.ts` + a test mirroring the backend rules.
       shadcn components in `src/components/ui` stay as generated (Prettier ignores them). The dev proxy comes with 4.2.
-- [ ] **4.2** Layout (header, sidebar), router, JWT storage, role-guarded routes
+- [x] **4.2** Layout (header, sidebar), router, JWT storage, role-guarded routes (2026-12-14)
+      React Router 8 with layout routes as guards; every screen exists as a placeholder naming its step. Session (login
+      answer + expiry) in localStorage; ended on expiry, on a 401, or by a logout in another tab. `api.ts` sends the
+      token and shows the backend's message, or `common.error.network` when the service is unreachable. Dev proxy by
+      path prefix: `/api/auth` → 8081; `/api/courses`, `/api/admin/courses`, `/api/topics` → 8082 (add new prefixes
+      with each service). Checked in headless Edge: redirects per role, layout. 20 frontend tests.
 - [ ] **4.3** SCR01 Login, SCR02 Sign-up
 - [ ] **4.4** SCR03 Catalog, SCR04 Course detail
 - [ ] **4.5** SCR08 Course management
