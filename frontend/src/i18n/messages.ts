@@ -32,6 +32,13 @@ export const messages = {
 	"common.error.network": "Cannot reach the server. Check your connection and try again.",
 	"common.error.pageNotFound": "This page does not exist.",
 	"common.error.unexpected": "Something went wrong. Please try again later.",
+	"common.validation.invalidEmail": "Please enter a valid email address.",
+	"common.validation.required": "This field is required.",
+
+	// ================================================================
+	// SCR02 - Student sign-up (register)
+	// ================================================================
+	"register.validation.passwordTooShort": "Must be at least {0} characters.",
 } as const satisfies Record<string, string>
 
 export type MessageKey = keyof typeof messages

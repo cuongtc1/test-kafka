@@ -18,10 +18,18 @@ export function RequireRole({ role }: { role: Role }) {
 	return <Outlet />
 }
 
-/** Layout route for the login and sign-up pages: a logged-in user goes home instead. */
+/**
+ * Layout route for the login and sign-up pages: a logged-in user leaves them, to the page that sent them to the login
+ * (if any), else home. This is also what moves the user on right after a successful login.
+ */
 export function PublicOnly() {
 	const { session } = useAuth()
-	return session === null ? <Outlet /> : <Navigate to={homePath(session.user.role)} replace />
+	const location = useLocation()
+	if (session === null) {
+		return <Outlet />
+	}
+	const from = (location.state as { from?: string } | null)?.from
+	return <Navigate to={from ?? homePath(session.user.role)} replace />
 }
 
 /** "/": the user's home, or the login page. */

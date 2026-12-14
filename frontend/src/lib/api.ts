@@ -21,6 +21,15 @@ export class ApiError extends Error {
 	}
 }
 
+/** The backend's field errors as "field name to message" (the first one per field), for display under each input. */
+export function fieldMessages(error: ApiError): Partial<Record<string, string>> {
+	const result: Partial<Record<string, string>> = {}
+	for (const { field, message: text } of error.fieldErrors) {
+		result[field] ??= text
+	}
+	return result
+}
+
 export type ApiClientOptions = {
 	/** The access token to send, if any. Read on every call, so a new login is picked up at once. */
 	getToken: () => string | null

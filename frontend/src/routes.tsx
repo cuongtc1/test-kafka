@@ -2,6 +2,8 @@ import { createBrowserRouter } from "react-router"
 import { HomeRedirect, PublicOnly, RequireRole } from "@/auth/guards"
 import { AppLayout } from "@/layout/AppLayout"
 import { AuthLayout } from "@/layout/AuthLayout"
+import { LoginPage } from "@/pages/auth/LoginPage"
+import { RegisterPage } from "@/pages/auth/RegisterPage"
 import { ComingSoon } from "@/pages/ComingSoon"
 import { NotFound } from "@/pages/NotFound"
 
@@ -17,8 +19,8 @@ export const router = createBrowserRouter([
 			{
 				element: <AuthLayout />,
 				children: [
-					{ path: "/login", element: <ComingSoon code="SCR01" title="Log in" step="4.3" /> },
-					{ path: "/register", element: <ComingSoon code="SCR02" title="Sign up" step="4.3" /> },
+					{ path: "/login", element: <LoginPage /> },
+					{ path: "/register", element: <RegisterPage /> },
 				],
 			},
 		],

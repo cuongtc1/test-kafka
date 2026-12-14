@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { messages } from "@/i18n/messages"
-import { ApiError, createApiClient } from "./api"
+import { ApiError, createApiClient, fieldMessages } from "./api"
 
 function json(status: number, body: unknown): Response {
 	return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
@@ -58,6 +58,15 @@ describe("createApiClient", () => {
 		expect(error).toMatchObject({ status: 400, messageKey: "common.error.validationFailed" })
 		expect(error.message).toBe("Some fields are invalid.")
 		expect(error.fieldErrors).toHaveLength(1)
+	})
+
+	it("lists the first field error of each field", () => {
+		const error = new ApiError(400, "common.error.validationFailed", "Invalid", [
+			{ field: "password", messageKey: "common.validation.tooLong", message: "Too long." },
+			{ field: "password", messageKey: "common.validation.required", message: "Required." },
+			{ field: "email", messageKey: null, message: "Bad email." },
+		])
+		expect(fieldMessages(error)).toEqual({ password: "Too long.", email: "Bad email." })
 	})
 
 	it("reports a 401 so the session can end", async () => {

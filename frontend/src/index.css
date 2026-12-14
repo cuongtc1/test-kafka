@@ -100,6 +100,17 @@
 	--sidebar-ring: oklch(0.785 0.104 274.713);
 }
 
+/* Toasts (sonner): the icon takes the color of the result; the text stays dark and readable */
+[data-sonner-toast][data-type="success"] [data-icon] {
+	color: var(--success);
+}
+[data-sonner-toast][data-type="error"] [data-icon] {
+	color: var(--destructive);
+}
+[data-sonner-toast][data-type="warning"] [data-icon] {
+	color: var(--warning);
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
