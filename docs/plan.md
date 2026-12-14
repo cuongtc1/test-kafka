@@ -131,7 +131,7 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 5: Enrollment saga (the Kafka core)
 
-- [ ] **5.1** enrollment-service: create a `PENDING` enrollment + **Outbox** → `EnrollmentRequested`
+- [x] **5.1** enrollment-service: create a `PENDING` enrollment + **Outbox** → `EnrollmentRequested`
       Split in three (Rule 3 and Rule 4: the common change is merged first):
   - [x] **5.1a** Transactional Outbox in `eduflow-common`: `outbox_event` table, `OutboxWriter`, polling `OutboxRelay`
         (2026-12-14)
@@ -150,7 +150,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         fail inside the method, where it becomes the same 409. The Enroll button of SCR04 now sends the request.
         Checked live: PENDING row, `EnrollmentRequested` on `eduflow.enrollment.events` ~0.8 s later, second click 409.
         11 tests in enrollment-service.
-  - [ ] **5.1c** user-service and course-service publish through the outbox; remove both after-commit publishers
+  - [x] **5.1c** user-service and course-service publish through the outbox; remove both after-commit publishers
+        (2026-12-14)
+        `RegistrationService` and `CourseAdminService` call `OutboxWriter.add` where they published Spring events;
+        `UserEventPublisher` and `CourseEventPublisher` are gone. The rollback tests also check that no outbox row is
+        left. Checked live with Kafka stopped: publishing a course answered in 219 ms, the row failed 4 times, and
+        went out ~8 s after the broker came back. No "LOST event" path remains.
 - [ ] **5.2** course-service: consume `EnrollmentRequested` → reserve a seat → `SeatReserved` / `SeatRejected`
       🧠 Consumer, consumer group, optimistic locking when decrementing seats
       🗄️ **Optimistic locking** with `@Version`: two students racing for the last seat, `OptimisticLockException` and retry
