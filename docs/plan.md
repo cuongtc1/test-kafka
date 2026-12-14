@@ -117,7 +117,11 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       checks mirror `RegisterRequest`; backend field errors show under each input, other errors as toasts. After login
       the guard returns to the page that asked for it; after sign-up the login opens with the email filled in. Dev builds
       show the seed accounts. Checked end to end in headless Edge (9 scenarios). 26 frontend tests.
-- [ ] **4.4** SCR03 Catalog, SCR04 Course detail
+- [x] **4.4** SCR03 Catalog, SCR04 Course detail (2026-12-14)
+      Card grid with search (debounced), topic chips and pages; filters in the URL so reload / back / links keep them.
+      Detail with schedule, seats bar and a disabled Enroll button (enabled in 5.1; the status replaces it in 5.6).
+      `useApiGet` (no data library): ignores late answers, keeps data while loading. "Almost full" from 3 seats left.
+      Checked in headless Edge, including a draft (404 message) and course-service down (retry). 35 frontend tests.
 - [ ] **4.5** SCR08 Course management
 
 ## Phase 5: Enrollment saga (the Kafka core)
