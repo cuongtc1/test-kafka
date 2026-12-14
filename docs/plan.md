@@ -156,9 +156,17 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         `UserEventPublisher` and `CourseEventPublisher` are gone. The rollback tests also check that no outbox row is
         left. Checked live with Kafka stopped: publishing a course answered in 219 ms, the row failed 4 times, and
         went out ~8 s after the broker came back. No "LOST event" path remains.
-- [ ] **5.2** course-service: consume `EnrollmentRequested` → reserve a seat → `SeatReserved` / `SeatRejected`
+- [x] **5.2** course-service: consume `EnrollmentRequested` → reserve a seat → `SeatReserved` / `SeatRejected`
+      (2026-12-14)
       🧠 Consumer, consumer group, optimistic locking when decrementing seats
       🗄️ **Optimistic locking** with `@Version`: two students racing for the last seat, `OptimisticLockException` and retry
+      Group `course-service`, 3 listener threads (one per partition), `auto-offset-reset: earliest`. One transaction per
+      event: `processed_event` mark, seat count, `seat_reservation` row, answer in the outbox. Rejections:
+      `saga.error.courseUnavailable` (unknown, draft or unpublished) and `saga.error.seatUnavailable`. A lost version
+      race is retried in the listener (3 attempts, new transaction each) before the shared Kafka retry / DLT. An admin
+      save losing the race answers 409 `course-admin.error.changedMeanwhile`. Tests: deterministic lost-update demo,
+      redelivery, 5 students for 2 seats (7 version retries seen). Live: the 5.1b request got its seat on first start;
+      two students for the last seat of UI Design Basics → one SeatReserved, one SeatRejected. 45 tests in course-service.
 - [ ] **5.3** payment-service: simulated payment with a configurable failure rate → `PaymentCompleted` / `PaymentFailed`
 - [ ] **5.4** Completion and compensation: enrollment updates status, course releases the seat when payment fails
       🧠 Saga, compensation
