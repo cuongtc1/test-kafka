@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router"
 import { HomeRedirect, PublicOnly, RequireRole } from "@/auth/guards"
 import { AppLayout } from "@/layout/AppLayout"
 import { AuthLayout } from "@/layout/AuthLayout"
+import { CourseAdminPage } from "@/pages/admin/CourseAdminPage"
 import { LoginPage } from "@/pages/auth/LoginPage"
 import { RegisterPage } from "@/pages/auth/RegisterPage"
 import { CatalogPage } from "@/pages/catalog/CatalogPage"
@@ -50,7 +51,7 @@ export const router = createBrowserRouter([
 					{ path: "/admin", element: <ComingSoon code="SCR07" title="Dashboard" step="7.1" /> },
 					{
 						path: "/admin/courses",
-						element: <ComingSoon code="SCR08" title="Course management" step="4.5" />,
+						element: <CourseAdminPage />,
 					},
 					{
 						path: "/admin/enrollments",
