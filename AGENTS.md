@@ -30,7 +30,8 @@ Java 25 · Spring Boot (latest stable) · Spring for Apache Kafka · PostgreSQL 
 | Build + test everything | `./mvnw verify` |
 | Build + test one module | `./mvnw -pl services/course-service -am verify` |
 | Fix formatting (tabs...) | `./mvnw spotless:apply` |
-| Frontend | `cd frontend && npm run dev` / `npm run lint` / `npm run build` |
+| Frontend | `cd frontend && npm run dev` / `npm run lint` / `npm test` / `npm run build` |
+| Fix frontend formatting | `cd frontend && npm run format` |
 
 ## Rule 1: Indent with TABS
 
@@ -78,7 +79,7 @@ Java 25 · Spring Boot (latest stable) · Spring for Apache Kafka · PostgreSQL 
 ## Rule 6: Testing and quality
 
 - Every step that adds code adds tests. Business logic: unit tests. Kafka / DB: integration tests with Testcontainers.
-- Before reporting "done": `./mvnw verify` (plus `npm run lint && npm run build` when the frontend changed) must pass.
+- Before reporting "done": `./mvnw verify` (plus `npm run lint && npm test && npm run build` when the frontend changed) must pass.
   Report honestly: which command, what result.
 - No new library without stating the reason in the commit description (large libraries get an ADR).
 

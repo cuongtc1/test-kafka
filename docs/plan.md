@@ -101,7 +101,11 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 4: Frontend foundations
 
-- [ ] **4.1** Vite + React + TS + Tailwind + shadcn, light palette, `i18n/messages.ts`
+- [x] **4.1** Vite + React + TS + Tailwind + shadcn, light palette, `i18n/messages.ts` (2026-12-14)
+      Vite 8, React 19, TypeScript 7, oxlint; shadcn `radix-nova` (Radix, Lucide, Geist). Prettier (tabs) runs in
+      `npm run lint`; Vitest in `npm test`. Palette as oklch tokens in `src/index.css`; the yellow became `--highlight`
+      (shadcn uses `--accent` for hovers), `ui-theme.md` updated. `messages.ts` + a test mirroring the backend rules.
+      shadcn components in `src/components/ui` stay as generated (Prettier ignores them). The dev proxy comes with 4.2.
 - [ ] **4.2** Layout (header, sidebar), router, JWT storage, role-guarded routes
 - [ ] **4.3** SCR01 Login, SCR02 Sign-up
 - [ ] **4.4** SCR03 Catalog, SCR04 Course detail
