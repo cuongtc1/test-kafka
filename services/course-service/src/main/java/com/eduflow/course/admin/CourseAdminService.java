@@ -6,6 +6,8 @@ import static com.eduflow.course.domain.CourseSpecifications.matchesText;
 
 import com.eduflow.common.error.BusinessException;
 import com.eduflow.common.message.CommonMessageKey;
+import com.eduflow.contracts.event.CoursePublished;
+import com.eduflow.contracts.event.CourseUpdated;
 import com.eduflow.course.CourseMessageKey;
 import com.eduflow.course.domain.Course;
 import com.eduflow.course.domain.CourseRepository;
@@ -14,6 +16,7 @@ import com.eduflow.course.domain.Topic;
 import com.eduflow.course.domain.TopicRepository;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +32,11 @@ import org.springframework.transaction.annotation.Transactional;
  * Every method is one transaction, which is also one <em>persistence context</em>: the entities loaded in it are
  * managed, so changing them is enough. Hibernate writes the changes at the <em>flush</em>, which happens at commit, or
  * earlier when a query needs up-to-date rows, or when {@code flush()} is called.
+ *
+ * <p>
+ * Changes students can see are announced to the other services ({@code CourseEventPublisher} sends them to Kafka after
+ * the commit): publishing, unpublishing, and editing a published course. Drafts and unpublished courses stay private;
+ * the {@link CoursePublished} sent when one is published carries its full state.
  */
 @Service
 public class CourseAdminService {
@@ -38,10 +46,12 @@ public class CourseAdminService {
 
 	private final CourseRepository courses;
 	private final TopicRepository topics;
+	private final ApplicationEventPublisher events;
 
-	public CourseAdminService(CourseRepository courses, TopicRepository topics) {
+	public CourseAdminService(CourseRepository courses, TopicRepository topics, ApplicationEventPublisher events) {
 		this.courses = courses;
 		this.topics = topics;
+		this.events = events;
 	}
 
 	/** Every status, optionally filtered. Only the page number and size are taken from {@code pageable}. */
@@ -68,27 +78,42 @@ public class CourseAdminService {
 	@Transactional
 	public CourseAdminResponse update(UUID id, CourseRequest request) {
 		Topic topic = topic(request.topicId());
-		return change(id, course -> course.update(topic, request.title(), request.description(), request.instructor(),
-				request.price(), request.totalSeats(), request.startsOn(), request.endsOn()));
+		Course course = change(id, changed -> changed.update(topic, request.title(), request.description(),
+				request.instructor(), request.price(), request.totalSeats(), request.startsOn(), request.endsOn()));
+		if (course.getStatus() == CourseStatus.PUBLISHED) {
+			events.publishEvent(updated(course, true));
+		}
+		return CourseAdminResponse.of(course);
 	}
 
 	@Transactional
 	public CourseAdminResponse publish(UUID id) {
-		return change(id, Course::publish);
+		Course course = change(id, Course::publish);
+		// A plain Spring event inside the transaction: it reaches Kafka only if the transaction commits
+		events.publishEvent(new CoursePublished(course.getId(), course.getTitle(), course.getPrice(),
+				course.getTotalSeats()));
+		return CourseAdminResponse.of(course);
 	}
 
 	@Transactional
 	public CourseAdminResponse unpublish(UUID id) {
-		return change(id, Course::unpublish);
+		Course course = change(id, Course::unpublish);
+		events.publishEvent(updated(course, false));
+		return CourseAdminResponse.of(course);
 	}
 
-	/** Loads, changes, and answers with the new state. No {@code save()}: dirty checking finds the change. */
-	private CourseAdminResponse change(UUID id, Consumer<Course> change) {
+	/** Loads and changes a course. No {@code save()}: dirty checking finds the change. */
+	private Course change(UUID id, Consumer<Course> change) {
 		Course course = find(id);
 		change.accept(course);
 		// Flush now rather than at commit: @LastModifiedDate is set just before the UPDATE, and the answer must show it
 		courses.flush();
-		return CourseAdminResponse.of(course);
+		return course;
+	}
+
+	private static CourseUpdated updated(Course course, boolean published) {
+		return new CourseUpdated(course.getId(), course.getTitle(), course.getPrice(), course.getTotalSeats(),
+				published);
 	}
 
 	private Course find(UUID id) {
