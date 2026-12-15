@@ -34,6 +34,14 @@ spring:
       properties:
         enable.idempotence: true # a producer retry never writes the record twice (Kafka default, made explicit)
         max.block.ms: 5000 # the relay waits at most 5 s for a broker that is down, then retries later
+    consumer:
+      group-id: enrollment-service # every instance shares it: each partition is read by one of them
+      auto-offset-reset: earliest # a new group starts from the oldest record still on the topic
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: com.eduflow.common.kafka.ErrorHandlingEventEnvelopeDeserializer # bad bytes go to the DLT
+    listener:
+      # Per @KafkaListener: 3 threads for eduflow.course.events, 3 more for eduflow.payment.events
+      concurrency: 3
 
 eduflow:
   security:

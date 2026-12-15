@@ -67,6 +67,31 @@ public class Enrollment {
 		return new Enrollment(courseId, studentId);
 	}
 
+	/** End of the saga, success: the seat is held and paid for. */
+	public void confirm() {
+		requirePending("confirm");
+		status = EnrollmentStatus.CONFIRMED;
+	}
+
+	/**
+	 * End of the saga, failure. The partial unique index no longer counts this row, so the student may try again.
+	 *
+	 * @param reasonCode
+	 *            the message key of the reason, copied from the event that caused it (saga.error.*)
+	 */
+	public void cancel(String reasonCode) {
+		requirePending("cancel");
+		status = EnrollmentStatus.CANCELLED;
+		this.reasonCode = reasonCode;
+	}
+
+	/** The saga ends once: a second outcome for one enrollment means a bug upstream, never a case to hide. */
+	private void requirePending(String action) {
+		if (status != EnrollmentStatus.PENDING) {
+			throw new IllegalStateException("Cannot " + action + " enrollment " + id + ": it is already " + status);
+		}
+	}
+
 	public UUID getId() {
 		return id;
 	}
