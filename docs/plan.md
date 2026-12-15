@@ -176,9 +176,18 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       `saga.error.paymentDeclined`, `insufficientFunds` or `cardExpired` at random. Live: the two seats reserved in 5.2
       were charged on first start; with the rate at 1, request → PaymentFailed took ~3.2 s across three services.
       13 tests in payment-service.
-- [ ] **5.4** Completion and compensation: enrollment updates status, course releases the seat when payment fails
+- [x] **5.4** Completion and compensation: enrollment updates status, course releases the seat when payment fails
       🧠 Saga, compensation
       🗄️ Transaction boundaries inside a Kafka listener (DB commit vs offset commit)
+      (2026-12-15)
+      enrollment-service (group `enrollment-service`) ends a PENDING enrollment: `PaymentCompleted` → CONFIRMED,
+      `SeatRejected` / `PaymentFailed` → CANCELLED with the reason code, and publishes `EnrollmentConfirmed` /
+      `EnrollmentCancelled` through the outbox. `SeatReserved` is ignored (stays PENDING). course-service also reads
+      the payment topic: `PaymentFailed` marks the reservation RELEASED and gives the seat back (version race retry
+      shared with the reservation listener). An unknown or already ended enrollment / seat throws → retry → DLT.
+      Live: the new group closed every old dev saga on first start; with the rate at 1 the enrollment was cancelled
+      and the seat released in the same millisecond, ~3.9 s after the request; with 0 it was confirmed.
+      Tests: course 50, enrollment 19.
 - [ ] **5.5** End-to-end test of the whole flow with **Testcontainers**
 - [ ] **5.6** SCR05 My courses (status updates live)
 
