@@ -49,7 +49,8 @@ spring:
       # Unreadable records go straight to the DLT instead of blocking the partition (eduflow-common)
       value-deserializer: com.eduflow.common.kafka.ErrorHandlingEventEnvelopeDeserializer
     listener:
-      concurrency: 3 # one consumer thread per partition of eduflow.enrollment.events
+      # Per @KafkaListener: 3 threads for eduflow.enrollment.events, 3 more for eduflow.payment.events
+      concurrency: 3
 
 eduflow:
   security:

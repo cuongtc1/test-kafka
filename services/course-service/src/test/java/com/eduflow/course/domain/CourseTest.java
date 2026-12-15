@@ -54,6 +54,18 @@ class CourseTest {
 	}
 
 	@Test
+	void releasingGivesASeatBackButNeverMoreThanWereTaken() {
+		Course course = course(2);
+		course.reserveSeat();
+
+		course.releaseSeat();
+
+		assertThat(course.getReservedSeats()).isZero();
+		assertThat(course.getSeatsLeft()).isEqualTo(2);
+		assertThatThrownBy(course::releaseSeat).isInstanceOf(IllegalStateException.class);
+	}
+
+	@Test
 	void theEndDateMayNotComeBeforeTheStartDate() {
 		assertThatThrownBy(() -> new Course(topic, "Java", "Basics", "Minh", BigDecimal.TEN, 10, END, START))
 				.satisfies(thrown -> isError(thrown, ErrorType.BAD_REQUEST, CourseMessageKey.ADMIN_ENDS_BEFORE_STARTS));

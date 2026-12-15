@@ -158,6 +158,17 @@ public class Course {
 		reservedSeats++;
 	}
 
+	/**
+	 * Gives back a seat taken by {@link #reserveSeat()}: the compensation of the saga when the payment fails. Works in
+	 * any status: a course unpublished meanwhile still gets its seat back.
+	 */
+	public void releaseSeat() {
+		if (reservedSeats <= 0) {
+			throw new IllegalStateException("No reserved seat to release in course " + id);
+		}
+		reservedSeats--;
+	}
+
 	public int getSeatsLeft() {
 		return totalSeats - reservedSeats;
 	}

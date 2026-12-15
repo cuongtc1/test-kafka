@@ -62,6 +62,18 @@ public class SeatReservation implements Persistable<UUID> {
 		this.isNew = true;
 	}
 
+	/**
+	 * Marks the seat as given back. The row is kept, not deleted: it records that the seat was held, then released, and
+	 * a second release of the same enrollment is caught here.
+	 */
+	public void release(Instant at) {
+		if (status != Status.RESERVED) {
+			throw new IllegalStateException("Seat of enrollment " + enrollmentId + " is already " + status);
+		}
+		status = Status.RELEASED;
+		releasedAt = at;
+	}
+
 	@Override
 	public UUID getId() {
 		return enrollmentId;
