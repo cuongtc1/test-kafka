@@ -29,6 +29,7 @@ Java 25 · Spring Boot (latest stable) · Spring for Apache Kafka · PostgreSQL 
 | Start infrastructure | `docker compose -f infra/docker-compose.yml up -d` |
 | Build + test everything | `./mvnw verify` |
 | Build + test one module | `./mvnw -pl services/course-service -am verify` |
+| End-to-end saga test only | `./mvnw -pl e2e-tests -am verify -Dtest=EnrollmentSagaE2eTest -Dsurefire.failIfNoSpecifiedTests=false` |
 | Fix formatting (tabs...) | `./mvnw spotless:apply` |
 | Frontend | `cd frontend && npm run dev` / `npm run lint` / `npm test` / `npm run build` |
 | Fix frontend formatting | `cd frontend && npm run format` |

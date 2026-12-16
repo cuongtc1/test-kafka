@@ -115,6 +115,7 @@ test-kafka/
 │   ├── enrollment-service/
 │   ├── payment-service/
 │   └── notification-service/
+├── e2e-tests/                   ← the saga across the real service jars (Testcontainers Kafka + PostgreSQL)
 ├── frontend/                    ← Vite + React + TypeScript + Tailwind + shadcn/ui
 ├── infra/                       ← docker-compose.yml + DB init scripts
 └── docs/                        ← architecture, screens, plan, detailed rules, ADRs
