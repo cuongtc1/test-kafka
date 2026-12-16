@@ -9,7 +9,7 @@ import { SeatBadge } from "@/courses/SeatBadge"
 import type { CourseDetail } from "@/courses/types"
 import { formatDate, formatPrice, weeksBetween } from "@/lib/format"
 import { useApiGet } from "@/lib/useApiGet"
-import { EnrollButton } from "./EnrollButton"
+import { EnrollPanel } from "./EnrollPanel"
 
 /** SCR04: one published course. A draft or unknown id answers 404 (the backend's "not found" message). */
 export function CourseDetailPage() {
@@ -70,8 +70,13 @@ export function CourseDetailPage() {
 						</Fact>
 					</dl>
 					<Seats seatsLeft={c.seatsLeft} totalSeats={c.totalSeats} />
-					{/* SCR04 shows the enrollment status here once the student has enrolled (plan step 5.6) */}
-					<EnrollButton key={c.id} courseId={c.id} title={c.title} full={c.seatsLeft === 0} />
+					<EnrollPanel
+						key={c.id}
+						courseId={c.id}
+						title={c.title}
+						full={c.seatsLeft === 0}
+						onSettled={course.reload}
+					/>
 				</aside>
 			</div>
 		</div>
