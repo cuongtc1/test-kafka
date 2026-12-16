@@ -193,7 +193,13 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       free ports, logs in `target/e2e-logs`), driven over REST like the frontend. Scenarios: paid → CONFIRMED,
       failed payment → CANCELLED + seat released, full course → seatUnavailable, five students racing for one seat →
       exactly one CONFIRMED. Runs in every `./mvnw verify` (~70 s, mostly the services starting); full build ~3.5 min.
-- [ ] **5.6** SCR05 My courses (status updates live)
+- [x] **5.6** SCR05 My courses (status updates live) (2026-12-16)
+      enrollment-service: `GET /api/enrollments/mine` (students, optional `?courseId=`), newest first, with the
+      reason as key and text (saga texts copied into its messages). course-service: `GET /api/courses/summaries?ids=`
+      (published + unpublished, max 50) for the course names. Frontend: My courses list and, on SCR04, the latest
+      enrollment's status in place of the Enroll button ("Enroll again" after a cancellation). Live = polling every 2 s
+      while one enrollment is PENDING (user's choice over SSE). Checked in headless Edge: Processing → Cancelled with
+      the reason → Enroll again → Enrolled, without reloading. Tests: course 52, enrollment 22, frontend 50.
 
 ## Phase 6: notification-service
 
