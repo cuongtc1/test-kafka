@@ -52,6 +52,13 @@ export const messages = {
 		"Your enrollment in {0} was received. You will be notified once your seat is confirmed.",
 
 	// ================================================================
+	// SCR05 - My courses (my-enrollments)
+	// ================================================================
+	"my-enrollments.info.noEnrollments": "You have not enrolled in any course yet. Find one in the catalog.",
+	"my-enrollments.info.processing":
+		"We are reserving your seat and processing the payment. This page updates by itself.",
+
+	// ================================================================
 	// SCR08 - Course management (course-admin)
 	// ================================================================
 	"course-admin.confirm.unpublish": "Students will no longer find {0} in the catalog. Existing enrollments are kept.",

@@ -20,14 +20,19 @@ type Result<T> = { request: string | null; data?: T; error?: ApiError }
  * back later (typing "ka", then "kafka", must never end up showing the results of "ka").
  *
  * "Loading" is not stored but derived: the current request is loading as long as the result belongs to another one.
+ *
+ * A `null` path means "nothing to ask yet" (e.g. it depends on another answer): no request, not loading.
  */
-export function useApiGet<T>(path: string): ApiGetState<T> {
+export function useApiGet<T>(path: string | null): ApiGetState<T> {
 	const { api } = useAuth()
 	const [attempt, setAttempt] = useState(0)
 	const [result, setResult] = useState<Result<T>>({ request: null })
-	const request = `${path}#${attempt}`
+	const request = path === null ? null : `${path}#${attempt}`
 
 	useEffect(() => {
+		if (path === null) {
+			return
+		}
 		let current = true
 		api.get<T>(path).then(
 			(data) => {
@@ -51,6 +56,9 @@ export function useApiGet<T>(path: string): ApiGetState<T> {
 	}, [api, path, request])
 
 	const reload = useCallback(() => setAttempt((n) => n + 1), [])
+	if (request === null) {
+		return { data: undefined, error: undefined, loading: false, reload }
+	}
 	const settled = result.request === request
 	return { data: result.data, error: settled ? result.error : undefined, loading: !settled, reload }
 }

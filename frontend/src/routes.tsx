@@ -8,6 +8,7 @@ import { RegisterPage } from "@/pages/auth/RegisterPage"
 import { CatalogPage } from "@/pages/catalog/CatalogPage"
 import { CourseDetailPage } from "@/pages/catalog/CourseDetailPage"
 import { ComingSoon } from "@/pages/ComingSoon"
+import { MyCoursesPage } from "@/pages/enrollments/MyCoursesPage"
 import { NotFound } from "@/pages/NotFound"
 
 /**
@@ -36,7 +37,7 @@ export const router = createBrowserRouter([
 				children: [
 					{ path: "/courses", element: <CatalogPage /> },
 					{ path: "/courses/:id", element: <CourseDetailPage /> },
-					{ path: "/my-courses", element: <ComingSoon code="SCR05" title="My courses" step="5.6" /> },
+					{ path: "/my-courses", element: <MyCoursesPage /> },
 					{ path: "/notifications", element: <ComingSoon code="SCR06" title="Notifications" step="6.2" /> },
 				],
 			},

@@ -15,6 +15,11 @@ export function formatDate(isoDate: string): string {
 	return DAY.format(toLocalDate(isoDate))
 }
 
+/** A moment (a Java Instant, "2026-12-16T01:30:00Z") as its day in the user's timezone: "16 Dec 2026". */
+export function formatInstantDate(instant: string): string {
+	return DAY.format(new Date(instant))
+}
+
 export function formatDateRange(startsOn: string, endsOn: string): string {
 	return `${formatDate(startsOn)} - ${formatDate(endsOn)}`
 }
