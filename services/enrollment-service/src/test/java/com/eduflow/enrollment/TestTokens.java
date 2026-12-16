@@ -36,6 +36,11 @@ public final class TestTokens {
 		return bearer(UUID.fromString("00000000-0000-7000-8000-000000000011"), "student1@eduflow.local", "STUDENT");
 	}
 
+	/** {@code Authorization} header value for any student, e.g. one no other test uses. */
+	public String student(UUID id) {
+		return bearer(id, "student-" + id + "@eduflow.local", "STUDENT");
+	}
+
 	private String bearer(UUID userId, String email, String role) {
 		var key = new SecretKeySpec(security.jwt().secret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
 		Instant now = Instant.now();

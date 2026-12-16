@@ -1,11 +1,21 @@
 package com.eduflow.enrollment;
 
 import com.eduflow.common.message.MessageKey;
+import java.util.Arrays;
+import java.util.Optional;
 
 /** The message keys of enrollment-service. Their texts live in {@code messages.properties}. */
 public enum EnrollmentMessageKey implements MessageKey {
 
-	ALREADY_ENROLLED("course-detail.error.alreadyEnrolled");
+	ALREADY_ENROLLED("course-detail.error.alreadyEnrolled"),
+
+	// Cancellation reasons. Other services decide them and put only the key in their events (course-service:
+	// SeatRejected, payment-service: PaymentFailed); this service turns the stored key into text for the student.
+	SAGA_CARD_EXPIRED("saga.error.cardExpired"),
+	SAGA_COURSE_UNAVAILABLE("saga.error.courseUnavailable"),
+	SAGA_INSUFFICIENT_FUNDS("saga.error.insufficientFunds"),
+	SAGA_PAYMENT_DECLINED("saga.error.paymentDeclined"),
+	SAGA_SEAT_UNAVAILABLE("saga.error.seatUnavailable");
 
 	private final String code;
 
@@ -16,5 +26,10 @@ public enum EnrollmentMessageKey implements MessageKey {
 	@Override
 	public String code() {
 		return code;
+	}
+
+	/** The key with this code, e.g. the {@code reason_code} of a cancelled enrollment. */
+	public static Optional<EnrollmentMessageKey> byCode(String code) {
+		return Arrays.stream(values()).filter(key -> key.code.equals(code)).findFirst();
 	}
 }
