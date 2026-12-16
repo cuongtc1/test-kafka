@@ -1,5 +1,6 @@
 package com.eduflow.course.catalog;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
@@ -13,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.eduflow.common.security.EduflowSecurityProperties;
 import com.eduflow.course.IntegrationTest;
 import com.eduflow.course.TestTokens;
+import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,7 @@ class CatalogApiTest {
 	private static final String DESIGN = "00000000-0000-7000-8000-000000000103";
 	private static final String KAFKA_COURSE = "00000000-0000-7000-8000-000000000203";
 	private static final String DRAFT_COURSE = "00000000-0000-7000-8000-000000000207";
+	private static final String UNPUBLISHED_COURSE = "00000000-0000-7000-8000-000000000208";
 
 	@Autowired
 	private WebApplicationContext context;
@@ -106,6 +109,26 @@ class CatalogApiTest {
 		detail(DRAFT_COURSE)
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.messageKey").value("common.error.notFound"));
+	}
+
+	@Test
+	void summariesNameTheCoursesOfEnrollmentsButNeverDrafts() throws Exception {
+		mvc.perform(get("/api/courses/summaries").param("ids", KAFKA_COURSE, UNPUBLISHED_COURSE, DRAFT_COURSE,
+				"00000000-0000-7000-8000-000000000999").header(HttpHeaders.AUTHORIZATION, tokens.student()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[*].title", containsInAnyOrder("Apache Kafka for Developers",
+						"Spreadsheet Tricks")))
+				.andExpect(jsonPath("$[0].startsOn").isNotEmpty());
+	}
+
+	@Test
+	void summariesAcceptAtMostFiftyIds() throws Exception {
+		String[] ids = new String[CatalogController.MAX_IDS + 1];
+		Arrays.fill(ids, KAFKA_COURSE);
+
+		mvc.perform(get("/api/courses/summaries").param("ids", ids).header(HttpHeaders.AUTHORIZATION,
+				tokens.student())).andExpect(status().isBadRequest());
 	}
 
 	private ResultActions catalog(String query) throws Exception {

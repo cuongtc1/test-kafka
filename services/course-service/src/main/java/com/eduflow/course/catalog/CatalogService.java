@@ -9,6 +9,8 @@ import com.eduflow.common.message.CommonMessageKey;
 import com.eduflow.course.domain.Course;
 import com.eduflow.course.domain.CourseRepository;
 import com.eduflow.course.domain.CourseStatus;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -41,6 +43,17 @@ public class CatalogService {
 				matchesText(text));
 		var page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), ORDER);
 		return courses.findAll(filter, page).map(CatalogCourseResponse::of);
+	}
+
+	/**
+	 * Published and unpublished courses: a student may hold an enrollment in a course that was unpublished since.
+	 * Drafts stay hidden (nobody can have enrolled in one). Unknown ids are left out; the order is not guaranteed.
+	 */
+	public List<CourseSummaryResponse> summaries(Collection<UUID> ids) {
+		return courses.findAllById(ids).stream()
+				.filter(course -> course.getStatus() != CourseStatus.DRAFT)
+				.map(CourseSummaryResponse::of)
+				.toList();
 	}
 
 	/** A draft or unpublished course answers 404, as if it did not exist. */
