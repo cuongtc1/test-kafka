@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.eduflow</groupId>
+		<artifactId>eduflow-parent</artifactId>
+		<version>0.1.0-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>eduflow-e2e-tests</artifactId>
+	<name>EduFlow end-to-end tests</name>
+	<description>The enrollment saga across the real service jars, Kafka and PostgreSQL</description>
+
+	<properties>
+		<!-- Nothing to deploy or install from here: this module only holds tests -->
+		<maven.install.skip>true</maven.install.skip>
+		<maven.deploy.skip>true</maven.deploy.skip>
+	</properties>
+
+	<dependencies>
+		<!--
+			The services, only so that the reactor builds (and packages) them before this module, also with
+			`-pl e2e-tests -am`. Their jars are started as separate processes, never loaded here: the exclusion keeps
+			their libraries off this classpath, and a Spring Boot jar keeps its own classes under BOOT-INF/, out of reach.
+		-->
+		<dependency>
+			<groupId>com.eduflow</groupId>
+			<artifactId>user-service</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>*</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>com.eduflow</groupId>
+			<artifactId>course-service</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>*</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>com.eduflow</groupId>
+			<artifactId>enrollment-service</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>*</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>com.eduflow</groupId>
+			<artifactId>payment-service</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>*</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<!-- JUnit, AssertJ, Awaitility, JsonPath (reads the JSON answers) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-kafka</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Reads the enrollment status straight from enrollment_db: no API shows it before step 5.6 -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<!-- Where EduflowStack finds the service jars -->
+						<eduflow.e2e.services-dir>${project.basedir}/../services</eduflow.e2e.services-dir>
+						<eduflow.e2e.version>${project.version}</eduflow.e2e.version>
+						<eduflow.e2e.postgres-init>${project.basedir}/../infra/postgres/init/01-create-databases.sql</eduflow.e2e.postgres-init>
+						<eduflow.e2e.logs-dir>${project.build.directory}/e2e-logs</eduflow.e2e.logs-dir>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>
