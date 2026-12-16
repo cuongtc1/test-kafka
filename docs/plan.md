@@ -188,7 +188,11 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       Live: the new group closed every old dev saga on first start; with the rate at 1 the enrollment was cancelled
       and the seat released in the same millisecond, ~3.9 s after the request; with 0 it was confirmed.
       Tests: course 50, enrollment 19.
-- [ ] **5.5** End-to-end test of the whole flow with **Testcontainers**
+- [x] **5.5** End-to-end test of the whole flow with **Testcontainers** (2026-12-16)
+      New module `e2e-tests`: Kafka + PostgreSQL in containers, the four service jars as separate JVMs (`-Xmx256m`,
+      free ports, logs in `target/e2e-logs`), driven over REST like the frontend. Scenarios: paid → CONFIRMED,
+      failed payment → CANCELLED + seat released, full course → seatUnavailable, five students racing for one seat →
+      exactly one CONFIRMED. Runs in every `./mvnw verify` (~70 s, mostly the services starting); full build ~3.5 min.
 - [ ] **5.6** SCR05 My courses (status updates live)
 
 ## Phase 6: notification-service
