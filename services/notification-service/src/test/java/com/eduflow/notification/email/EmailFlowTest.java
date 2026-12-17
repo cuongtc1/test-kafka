@@ -104,8 +104,9 @@ class EmailFlowTest {
 
 		assertThatThrownBy(() -> enrollmentListener.on(event)).isInstanceOf(IllegalStateException.class)
 				.hasMessageContaining("No contact for user " + studentId);
-		assertThat(jdbc.queryForObject("SELECT count(*) FROM processed_event WHERE event_id = ?", Integer.class,
-				event.eventId())).as("rolled back: the retry runs again").isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM processed_event WHERE event_id = ? AND consumer = ?",
+				Integer.class, event.eventId(), EnrollmentMailService.CONSUMER)).as("rolled back: the retry runs again")
+				.isZero();
 	}
 
 	/** The copies an enrollment email needs, through their real events: returns the course id. */
