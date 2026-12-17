@@ -76,6 +76,14 @@ export const messages = {
 	"course-admin.validation.negativePrice": "Must not be negative.",
 	"course-admin.validation.tooFewSeats": "Must be at least {0}.",
 	"course-admin.validation.wholeAmount": "Must be a whole amount in VND, at most {0} digits.",
+
+	// ================================================================
+	// SCR10 - Kafka monitor (event-monitor)
+	// ================================================================
+	"event-monitor.info.noDeadLetters": "No dead letter: every message was processed.",
+	"event-monitor.info.noEvents": "Waiting for events. Enroll in a course to watch the saga go by.",
+	"event-monitor.success.failureRateSaved": "From now on, {0}% of payments fail.",
+	"event-monitor.validation.percent": "Enter a whole percent from 0 to 100.",
 } as const satisfies Record<string, string>
 
 export type MessageKey = keyof typeof messages

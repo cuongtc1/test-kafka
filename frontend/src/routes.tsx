@@ -9,6 +9,7 @@ import { CatalogPage } from "@/pages/catalog/CatalogPage"
 import { CourseDetailPage } from "@/pages/catalog/CourseDetailPage"
 import { ComingSoon } from "@/pages/ComingSoon"
 import { MyCoursesPage } from "@/pages/enrollments/MyCoursesPage"
+import { EventMonitorPage } from "@/pages/monitor/EventMonitorPage"
 import { NotFound } from "@/pages/NotFound"
 import { NotificationsPage } from "@/pages/notifications/NotificationsPage"
 
@@ -59,7 +60,7 @@ export const router = createBrowserRouter([
 						path: "/admin/enrollments",
 						element: <ComingSoon code="SCR09" title="Enrollment management" step="7.2" />,
 					},
-					{ path: "/admin/events", element: <ComingSoon code="SCR10" title="Kafka monitor" step="6.3" /> },
+					{ path: "/admin/events", element: <EventMonitorPage /> },
 				],
 			},
 		],
