@@ -220,8 +220,17 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       `flushAutomatically` + `clearAutomatically`, shown by `MarkAllReadTest`). Frontend: bell badge polled every
       30 s and after each read action; SCR06 with `Load more` (bigger first page, max 100).
       Live: a new sign-up enrolled in 3 courses got 4 notifications (welcome, 2 confirmed, 1 seat taken).
-- [ ] **6.3** Live event stream (SSE) + SCR10 Kafka monitor
+- [x] **6.3** Live event stream (SSE) + SCR10 Kafka monitor (2026-12-17)
       🧠 Consuming many topics, consumer lag
+      notification-service `monitor/`: a listener in its own group (`notification-monitor-<uuid>`, `latest`) reads
+      the 4 topics and their DLTs as text, keeps the last 200 in memory and pushes them over SSE
+      (`/api/admin/events/stream`; the page reads it with fetch, EventSource cannot send the token).
+      `/api/admin/kafka/consumer-lag`: AdminClient, end minus committed offset per group and partition.
+      `/api/admin/dlt`: newest 50 per DLT partition, read without a group; replay sends the raw record back once
+      (`dlt_replay` table, V3). SCR10 also sets the payment failure rate (payment-service API from 5.3).
+      Live: SSE through the Vite proxy; payment-service stopped → lag 1 on its group (state stays STABLE until the
+      45 s session timeout); restarted → lag 0. A poison message on `user` went to its DLT; replayed → read error
+      again → back on the DLT.
 
 ## Phase 7: Administration
 
