@@ -5,6 +5,9 @@ import { useAuth } from "@/auth/auth-context"
 import type { Session } from "@/auth/session"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { badgeLabel } from "@/notifications/notifications"
+import { useUnreadCount } from "@/notifications/unread-count"
+import { UnreadCountProvider } from "@/notifications/UnreadCountProvider"
 import { MENU } from "./menu"
 
 /** The frame of every page after login: header on top, the role's menu on the left, the page on the right. */
@@ -14,15 +17,17 @@ export function AppLayout() {
 		return null // the route guard redirects before this renders
 	}
 	return (
-		<div className="flex min-h-svh flex-col">
-			<Header session={session} />
-			<div className="flex flex-1">
-				<Sidebar session={session} />
-				<main className="flex-1 p-6">
-					<Outlet />
-				</main>
+		<UnreadCountProvider enabled={session.user.role === "STUDENT"}>
+			<div className="flex min-h-svh flex-col">
+				<Header session={session} />
+				<div className="flex flex-1">
+					<Sidebar session={session} />
+					<main className="flex-1 p-6">
+						<Outlet />
+					</main>
+				</div>
 			</div>
-		</div>
+		</UnreadCountProvider>
 	)
 }
 
@@ -51,19 +56,31 @@ function Header({ session }: { session: Session }) {
 						{user.role === "ADMIN" ? "Administrator" : "Student"}
 					</div>
 				</div>
-				{user.role === "STUDENT" && (
-					<Button variant="ghost" size="icon" asChild>
-						<Link to="/notifications" aria-label="Notifications">
-							<Bell />
-						</Link>
-					</Button>
-				)}
+				{user.role === "STUDENT" && <NotificationBell />}
 				<Button variant="outline" onClick={logOut}>
 					<LogOut data-icon="inline-start" />
 					Log out
 				</Button>
 			</div>
 		</header>
+	)
+}
+
+/** The bell links to SCR06; a badge shows how many notifications are unread. */
+function NotificationBell() {
+	const { count } = useUnreadCount()
+	const label = badgeLabel(count)
+	return (
+		<Button variant="ghost" size="icon" className="relative" asChild>
+			<Link to="/notifications" aria-label={label ? `Notifications, ${count} unread` : "Notifications"}>
+				<Bell />
+				{label && (
+					<span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-destructive-foreground">
+						{label}
+					</span>
+				)}
+			</Link>
+		</Button>
 	)
 }
 

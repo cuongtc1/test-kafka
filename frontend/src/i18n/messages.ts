@@ -59,6 +59,11 @@ export const messages = {
 		"We are reserving your seat and processing the payment. This page updates by itself.",
 
 	// ================================================================
+	// SCR06 - Notifications (notifications)
+	// ================================================================
+	"notifications.info.empty": "No notification yet. You will find news about your enrollments here.",
+
+	// ================================================================
 	// SCR08 - Course management (course-admin)
 	// ================================================================
 	"course-admin.confirm.unpublish": "Students will no longer find {0} in the catalog. Existing enrollments are kept.",

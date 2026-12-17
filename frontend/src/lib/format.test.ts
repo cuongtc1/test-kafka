@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { formatDate, formatDateRange, formatInstantDate, formatPrice, weeksBetween } from "./format"
+import {
+	formatDate,
+	formatDateRange,
+	formatInstantDate,
+	formatInstantDateTime,
+	formatPrice,
+	weeksBetween,
+} from "./format"
 
 describe("format", () => {
 	it("writes VND without decimals, with dot separators", () => {
@@ -17,6 +24,10 @@ describe("format", () => {
 		// Noon UTC is the same day from UTC-11 to UTC+11, wherever the test runs
 		expect(formatInstantDate("2026-12-16T12:00:00Z")).toBe("16 Dec 2026")
 		expect(formatInstantDate(new Date(2026, 11, 16, 0, 30).toISOString())).toBe("16 Dec 2026")
+	})
+
+	it("shows a moment with its local time", () => {
+		expect(formatInstantDateTime(new Date(2026, 11, 16, 8, 5).toISOString())).toBe("16 Dec 2026, 08:05")
 	})
 
 	it("counts started weeks", () => {

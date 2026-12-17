@@ -10,6 +10,7 @@ import { CourseDetailPage } from "@/pages/catalog/CourseDetailPage"
 import { ComingSoon } from "@/pages/ComingSoon"
 import { MyCoursesPage } from "@/pages/enrollments/MyCoursesPage"
 import { NotFound } from "@/pages/NotFound"
+import { NotificationsPage } from "@/pages/notifications/NotificationsPage"
 
 /**
  * Every screen of docs/screens.md. Guards and layouts are "layout routes" (no path of their own): a parent renders,
@@ -38,7 +39,7 @@ export const router = createBrowserRouter([
 					{ path: "/courses", element: <CatalogPage /> },
 					{ path: "/courses/:id", element: <CourseDetailPage /> },
 					{ path: "/my-courses", element: <MyCoursesPage /> },
-					{ path: "/notifications", element: <ComingSoon code="SCR06" title="Notifications" step="6.2" /> },
+					{ path: "/notifications", element: <NotificationsPage /> },
 				],
 			},
 		],

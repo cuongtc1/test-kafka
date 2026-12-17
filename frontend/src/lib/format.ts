@@ -2,6 +2,13 @@
 const VND = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 })
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
+const DAY_TIME = new Intl.DateTimeFormat("en-GB", {
+	day: "numeric",
+	month: "short",
+	year: "numeric",
+	hour: "2-digit",
+	minute: "2-digit",
+})
 
 export function formatPrice(amount: number): string {
 	return VND.format(amount)
@@ -18,6 +25,11 @@ export function formatDate(isoDate: string): string {
 /** A moment (a Java Instant, "2026-12-16T01:30:00Z") as its day in the user's timezone: "16 Dec 2026". */
 export function formatInstantDate(instant: string): string {
 	return DAY.format(new Date(instant))
+}
+
+/** A moment with its local time: "16 Dec 2026, 08:30". */
+export function formatInstantDateTime(instant: string): string {
+	return DAY_TIME.format(new Date(instant))
 }
 
 export function formatDateRange(startsOn: string, endsOn: string): string {
