@@ -203,7 +203,14 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 6: notification-service
 
-- [ ] **6.1** Send emails via Mailpit on `UserRegistered`, `EnrollmentConfirmed`, `EnrollmentCancelled`
+- [x] **6.1** Send emails via Mailpit on `UserRegistered`, `EnrollmentConfirmed`, `EnrollmentCancelled` (2026-12-17)
+      New notification-service (port 8085, notification_db, group `notification-service`). Local copies filled from
+      events: `user_contact` (UserRegistered), `course_info` (CoursePublished / CourseUpdated), plus a dev seed copying
+      the Flyway-seeded users and courses. Emails are plain-text templates (user's design): `MailTemplate` enum =
+      subject + body file in `eduflow.notification.mail.template-location` (`classpath:mail/`), `{0}`, `{1}`...
+      replaced as plain text (docs/rules/messages.md section 7). Missing contact / course → retry → DLT.
+      Live: the new group's first start replayed the retained history (15 emails); a new sign-up got its welcome
+      email ~2.7 s later and its enrollment confirmation ~9 s after sign-up. 17 tests.
 - [ ] **6.2** In-app notifications + SCR06
       🗄️ Bulk update with `@Modifying` JPQL ("mark all as read") and why it bypasses the persistence context
 - [ ] **6.3** Live event stream (SSE) + SCR10 Kafka monitor
