@@ -4,6 +4,7 @@ import {
 	formatDateRange,
 	formatInstantDate,
 	formatInstantDateTime,
+	formatInstantTime,
 	formatPrice,
 	weeksBetween,
 } from "./format"
@@ -28,6 +29,7 @@ describe("format", () => {
 
 	it("shows a moment with its local time", () => {
 		expect(formatInstantDateTime(new Date(2026, 11, 16, 8, 5).toISOString())).toBe("16 Dec 2026, 08:05")
+		expect(formatInstantTime(new Date(2026, 11, 16, 8, 5, 9).toISOString())).toBe("08:05:09")
 	})
 
 	it("counts started weeks", () => {

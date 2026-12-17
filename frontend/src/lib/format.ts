@@ -2,6 +2,7 @@
 const VND = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 })
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
+const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
 const DAY_TIME = new Intl.DateTimeFormat("en-GB", {
 	day: "numeric",
 	month: "short",
@@ -30,6 +31,11 @@ export function formatInstantDate(instant: string): string {
 /** A moment with its local time: "16 Dec 2026, 08:30". */
 export function formatInstantDateTime(instant: string): string {
 	return DAY_TIME.format(new Date(instant))
+}
+
+/** A moment as its local time of day, to the second: "08:30:05". */
+export function formatInstantTime(instant: string): string {
+	return TIME.format(new Date(instant))
 }
 
 export function formatDateRange(startsOn: string, endsOn: string): string {

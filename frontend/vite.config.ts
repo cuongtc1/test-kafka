@@ -6,6 +6,7 @@ import { defineConfig } from "vite"
 const USER_SERVICE = "http://localhost:8081"
 const COURSE_SERVICE = "http://localhost:8082"
 const ENROLLMENT_SERVICE = "http://localhost:8083"
+const PAYMENT_SERVICE = "http://localhost:8084"
 const NOTIFICATION_SERVICE = "http://localhost:8085"
 
 // https://vite.dev/config/
@@ -25,6 +26,10 @@ export default defineConfig({
 			"/api/topics": COURSE_SERVICE,
 			"/api/enrollments": ENROLLMENT_SERVICE,
 			"/api/notifications": NOTIFICATION_SERVICE,
+			"/api/admin/payments": PAYMENT_SERVICE,
+			"/api/admin/events": NOTIFICATION_SERVICE, // a Server-Sent Events stream: the proxy passes it through
+			"/api/admin/kafka": NOTIFICATION_SERVICE,
+			"/api/admin/dlt": NOTIFICATION_SERVICE,
 		},
 	},
 })
