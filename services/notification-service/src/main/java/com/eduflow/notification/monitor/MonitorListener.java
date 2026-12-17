@@ -27,6 +27,9 @@ public class MonitorListener {
 
 	static final String ID = "event-monitor";
 
+	/** Every monitor group starts with this; the consumer lag table leaves them out. */
+	static final String GROUP_PREFIX = "notification-monitor-";
+
 	private final EventFeed feed;
 	private final JsonMapper json;
 
@@ -36,7 +39,7 @@ public class MonitorListener {
 	}
 
 	@KafkaListener(id = ID, topics = "#{T(com.eduflow.notification.monitor.MonitorTopics).all()}",
-			groupId = "notification-monitor-#{T(java.util.UUID).randomUUID()}", concurrency = "1",
+			groupId = GROUP_PREFIX + "#{T(java.util.UUID).randomUUID()}", concurrency = "1",
 			properties = { "auto.offset.reset=latest",
 					"value.deserializer=org.apache.kafka.common.serialization.StringDeserializer" })
 	public void on(ConsumerRecord<String, String> record) {
