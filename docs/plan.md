@@ -211,8 +211,15 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       replaced as plain text (docs/rules/messages.md section 7). Missing contact / course → retry → DLT.
       Live: the new group's first start replayed the retained history (15 emails); a new sign-up got its welcome
       email ~2.7 s later and its enrollment confirmation ~9 s after sign-up. 17 tests.
-- [ ] **6.2** In-app notifications + SCR06
+- [x] **6.2** In-app notifications + SCR06 (2026-12-17)
       🗄️ Bulk update with `@Modifying` JPQL ("mark all as read") and why it bypasses the persistence context
+      `notification` table filled by a third step per event (consumer `notification-inbox`), next to the email step.
+      Rows keep the type + arguments (JSONB) + reason code; texts are in messages.properties (`notifications` area)
+      and rendered on read. API: `GET /api/notifications` (paged, 20 by default), `/unread-count`,
+      `POST /{id}/read` (dirty checking, someone else's id is 404), `POST /read-all` (bulk UPDATE with
+      `flushAutomatically` + `clearAutomatically`, shown by `MarkAllReadTest`). Frontend: bell badge polled every
+      30 s and after each read action; SCR06 with `Load more` (bigger first page, max 100).
+      Live: a new sign-up enrolled in 3 courses got 4 notifications (welcome, 2 confirmed, 1 seat taken).
 - [ ] **6.3** Live event stream (SSE) + SCR10 Kafka monitor
       🧠 Consuming many topics, consumer lag
 
