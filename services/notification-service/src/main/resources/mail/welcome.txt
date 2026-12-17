@@ -1,0 +1,10 @@
+Hello {0},
+
+Welcome to EduFlow! Your student account is ready: log in with {1}.
+
+Browse the course catalog and enroll in the courses you like. Each enrollment
+is confirmed once your seat is reserved and the payment goes through: we will
+email you as soon as it is.
+
+See you in class,
+The EduFlow team

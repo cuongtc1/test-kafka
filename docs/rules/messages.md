@@ -9,6 +9,7 @@
 | Validation errors (`@NotBlank`, `@Size`...) | ✅ Yes, via `message = "{key}"` |
 | Cancellation reasons carried by Kafka events | ✅ Events carry only a **code** (`reasonCode` = key), never text |
 | Logs, debug, internal messages users never see | ❌ May be written inline |
+| Email subjects and bodies | ❌ Mail templates instead, see section 7 |
 
 ## 2. Files
 
@@ -94,3 +95,17 @@ Every service has a `MessageKeysConsistencyTest` extending `AbstractMessageKeysC
 	<scope>test</scope>
 </dependency>
 ```
+
+## 7. Emails: mail templates, not properties
+
+An email body is long and spans many lines; a `messages.properties` entry is one line. So emails are **templates**:
+
+- One enum constant per email (`MailTemplate` in notification-service) holds its **subject** and the **name of the file**
+  with its body, e.g. `ENROLLMENT_CONFIRMED("You are enrolled in {1}", "enrollment-confirmed.txt")`.
+- The body files are **plain text** (`.txt`, UTF-8, LF), written like a normal email, in the folder set by
+  `eduflow.notification.mail.template-location`: `classpath:mail/` by default, or `file:/some/folder/` to edit the
+  texts without a rebuild.
+- `{0}`, `{1}`... in the subject and the body are replaced by the arguments, in order; the enum constant's comment lists
+  them. A placeholder without an argument stops the email (an exception) rather than sending "Hello {0}".
+- Text that also appears elsewhere (a cancellation reason) is resolved from `messages.properties` first and passed in
+  as an argument.

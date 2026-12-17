@@ -1,0 +1,10 @@
+Hello {0},
+
+We could not complete your enrollment in {1}.
+
+Reason: {2}
+
+Nothing more is needed from you. If seats are still available, you can enroll
+again from the course page.
+
+The EduFlow team

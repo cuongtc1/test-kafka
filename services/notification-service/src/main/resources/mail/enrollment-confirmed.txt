@@ -1,0 +1,9 @@
+Hello {0},
+
+Good news: you are enrolled in {1}.
+
+Your seat is reserved and the payment went through. You can find the course
+and its dates in My courses.
+
+See you in class,
+The EduFlow team
