@@ -22,6 +22,12 @@ spring:
     # went through Kafka, so this service would not know them otherwise.
     locations: classpath:db/migration,classpath:db/seed
     out-of-order: true # same setting as the other services, for future shared migrations
+  data:
+    web:
+      pageable:
+        default-page-size: 20 # SCR06 shows 20, then "Load more"
+        max-page-size: 100 # ?size=1000 is silently capped
+        serialization-mode: via-dto # Page as {"content": [...], "page": {...}}, not the internal PageImpl fields
   messages:
     basename: messages,messages-common
   kafka:

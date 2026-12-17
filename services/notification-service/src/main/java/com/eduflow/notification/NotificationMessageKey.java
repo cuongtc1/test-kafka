@@ -7,8 +7,17 @@ import java.util.Optional;
 /** The message keys of notification-service. Their texts live in {@code messages.properties}. */
 public enum NotificationMessageKey implements MessageKey {
 
+	// SCR06: titles and bodies of the in-app notifications ({@code NotificationType}), and the inbox actions.
+	NOTIFICATIONS_WELCOME_BODY("notifications.info.welcomeBody"),
+	NOTIFICATIONS_WELCOME_TITLE("notifications.info.welcomeTitle"),
+	NOTIFICATIONS_ALL_READ("notifications.success.allRead"),
+	NOTIFICATIONS_ENROLLMENT_CONFIRMED_BODY("notifications.success.enrollmentConfirmedBody"),
+	NOTIFICATIONS_ENROLLMENT_CONFIRMED_TITLE("notifications.success.enrollmentConfirmedTitle"),
+	NOTIFICATIONS_ENROLLMENT_CANCELLED_BODY("notifications.warning.enrollmentCancelledBody"),
+	NOTIFICATIONS_ENROLLMENT_CANCELLED_TITLE("notifications.warning.enrollmentCancelledTitle"),
+
 	// Cancellation reasons. Other services decide them and put only the key in their events; the cancellation email
-	// quotes their text.
+	// and notification quote their text.
 	SAGA_CARD_EXPIRED("saga.error.cardExpired"),
 	SAGA_COURSE_UNAVAILABLE("saga.error.courseUnavailable"),
 	SAGA_INSUFFICIENT_FUNDS("saga.error.insufficientFunds"),
