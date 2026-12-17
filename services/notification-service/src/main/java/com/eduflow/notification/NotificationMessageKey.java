@@ -16,6 +16,11 @@ public enum NotificationMessageKey implements MessageKey {
 	NOTIFICATIONS_ENROLLMENT_CANCELLED_BODY("notifications.warning.enrollmentCancelledBody"),
 	NOTIFICATIONS_ENROLLMENT_CANCELLED_TITLE("notifications.warning.enrollmentCancelledTitle"),
 
+	// SCR10: the Dead Letter Topic browser.
+	EVENT_MONITOR_ALREADY_REPLAYED("event-monitor.error.alreadyReplayed"),
+	EVENT_MONITOR_DEAD_LETTER_NOT_FOUND("event-monitor.error.deadLetterNotFound"),
+	EVENT_MONITOR_REPLAYED("event-monitor.success.replayed"),
+
 	// Cancellation reasons. Other services decide them and put only the key in their events; the cancellation email
 	// and notification quote their text.
 	SAGA_CARD_EXPIRED("saga.error.cardExpired"),
