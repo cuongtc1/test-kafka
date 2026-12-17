@@ -1,0 +1,63 @@
+# notification-service, local development settings. Every secret here is a dev-only dummy value.
+server:
+  port: 8085
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/notification_db # infra/docker-compose.yml (5433: 5432 is a local install)
+    username: eduflow
+    password: eduflow
+  jpa:
+    open-in-view: false # the connection is released when the transaction ends, not after the HTTP response
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema; Hibernate only checks that the entities match it
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    # db/migration: schema, after the shared V0_x migrations of eduflow-common (processed_event, outbox_event).
+    # db/seed: copies of the users and courses that user-service and course-service seed (dev only): those never
+    # went through Kafka, so this service would not know them otherwise.
+    locations: classpath:db/migration,classpath:db/seed
+    out-of-order: true # same setting as the other services, for future shared migrations
+  messages:
+    basename: messages,messages-common
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # Nothing is published yet; the shared outbox relay still needs these settings.
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: com.eduflow.common.kafka.EventEnvelopeSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+    consumer:
+      group-id: notification-service # every instance shares it: each partition is read by one of them
+      auto-offset-reset: earliest # a new group starts from the oldest record still on the topic
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: com.eduflow.common.kafka.ErrorHandlingEventEnvelopeDeserializer # bad bytes go to the DLT
+    listener:
+      concurrency: 3 # per @KafkaListener: one thread per partition of its topic
+  mail:
+    # Mailpit (infra/docker-compose.yml) accepts everything on 1025 and shows it at http://localhost:8025
+    host: localhost
+    port: 1025
+
+eduflow:
+  security:
+    jwt:
+      secret: dev-only-jwt-secret-change-me-0123456789 # must equal user-service's, which signs the tokens
+  notification:
+    mail:
+      from: EduFlow <no-reply@eduflow.local>
+      # The folder of the email templates (MailTemplate): on the classpath by default; "file:/some/folder/" lets
+      # someone edit the texts without rebuilding the service.
+      template-location: classpath:mail/
+
+logging:
+  level:
+    org.hibernate.SQL: debug # every SQL statement Hibernate sends
+    org.hibernate.orm.jdbc.bind: trace # the values bound to its parameters
