@@ -4,9 +4,6 @@ import java.time.Instant;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Reads every topic for the monitor, in a consumer group of its own.
@@ -31,11 +28,11 @@ public class MonitorListener {
 	static final String GROUP_PREFIX = "notification-monitor-";
 
 	private final EventFeed feed;
-	private final JsonMapper json;
+	private final EnvelopeSummary summary;
 
-	public MonitorListener(EventFeed feed, JsonMapper json) {
+	public MonitorListener(EventFeed feed, EnvelopeSummary summary) {
 		this.feed = feed;
-		this.json = json;
+		this.summary = summary;
 	}
 
 	@KafkaListener(id = ID, topics = "#{T(com.eduflow.notification.monitor.MonitorTopics).all()}",
@@ -43,29 +40,9 @@ public class MonitorListener {
 			properties = { "auto.offset.reset=latest",
 					"value.deserializer=org.apache.kafka.common.serialization.StringDeserializer" })
 	public void on(ConsumerRecord<String, String> record) {
-		JsonNode envelope = parse(record.value());
+		EnvelopeSummary.Fields fields = summary.of(record.value());
 		feed.add(new MonitoredEvent(record.topic(), record.partition(), record.offset(), record.key(),
-				text(envelope, "type"), text(envelope, "eventId"), Instant.ofEpochMilli(record.timestamp()),
+				fields.type(), fields.eventId(), Instant.ofEpochMilli(record.timestamp()),
 				MonitorTopics.isDeadLetter(record.topic()), record.value()));
-	}
-
-	/** {@code null} when the value is not JSON: it is still shown, as raw text. */
-	private JsonNode parse(String value) {
-		if (value == null) {
-			return null;
-		}
-		try {
-			return json.readTree(value);
-		}
-		catch (JacksonException ex) {
-			return null;
-		}
-	}
-
-	private static String text(JsonNode envelope, String field) {
-		if (envelope == null || !envelope.path(field).isString()) {
-			return null;
-		}
-		return envelope.path(field).asString();
 	}
 }
