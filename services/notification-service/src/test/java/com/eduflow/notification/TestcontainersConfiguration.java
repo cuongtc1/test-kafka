@@ -1,5 +1,6 @@
 package com.eduflow.notification;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -42,8 +43,14 @@ public class TestcontainersConfiguration {
 		return new GenericContainer<>(MAILPIT_IMAGE).withExposedPorts(1025, 8025);
 	}
 
+	/** The test inbox: what the service sent, read through Mailpit's API. */
 	@Bean
-	DynamicPropertyRegistrar mailpitProperties(GenericContainer<?> mailpit) {
+	Mailpit mailpitInbox(@Qualifier("mailpit") GenericContainer<?> mailpit) {
+		return new Mailpit(mailpit);
+	}
+
+	@Bean
+	DynamicPropertyRegistrar mailpitProperties(@Qualifier("mailpit") GenericContainer<?> mailpit) {
 		return registry -> {
 			registry.add("spring.mail.host", mailpit::getHost);
 			registry.add("spring.mail.port", () -> mailpit.getMappedPort(1025));

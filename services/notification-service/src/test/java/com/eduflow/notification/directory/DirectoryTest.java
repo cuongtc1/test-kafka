@@ -68,8 +68,8 @@ class DirectoryTest {
 		courseListener.on(EventEnvelope.of(new SeatRejected(UUID.randomUUID(), UUID.randomUUID(), "saga.error.x")));
 
 		assertThat(contacts(userId)).hasSize(1);
-		assertThat(jdbc.queryForObject("SELECT count(*) FROM processed_event WHERE event_id = ?", Integer.class,
-				event.eventId())).isOne();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM processed_event WHERE event_id = ? AND consumer = ?", Integer.class,
+				event.eventId(), DirectoryService.CONTACT_CONSUMER)).isOne();
 	}
 
 	private void send(EventPayload payload) throws Exception {
