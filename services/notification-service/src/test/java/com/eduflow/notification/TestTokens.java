@@ -16,7 +16,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 /**
  * Signs tokens the way user-service does, with the secret and issuer this service verifies, so tests can call the API
- * as any student without running user-service.
+ * as an admin or any student without running user-service.
  */
 public final class TestTokens {
 
@@ -24,6 +24,11 @@ public final class TestTokens {
 
 	public TestTokens(EduflowSecurityProperties security) {
 		this.security = security;
+	}
+
+	/** {@code Authorization} header value for the seed admin. */
+	public String admin() {
+		return bearer(UUID.fromString("00000000-0000-7000-8000-000000000001"), "admin@eduflow.local", "ADMIN");
 	}
 
 	/** {@code Authorization} header value for any student, e.g. one no other test uses. */
