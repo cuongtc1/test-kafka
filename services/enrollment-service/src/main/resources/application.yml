@@ -16,6 +16,12 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  data:
+    web:
+      pageable:
+        default-page-size: 20 # the SCR09 table
+        max-page-size: 100 # ?size=1000 is silently capped
+        serialization-mode: via-dto # Page as {"content": [...], "page": {...}}, not the internal PageImpl fields
   flyway:
     # db/migration: schema, after the shared V0_x migrations of eduflow-common (processed_event, outbox_event).
     # db/seed: copies of the students that user-service seeds (dev only): those never went through Kafka, so this
