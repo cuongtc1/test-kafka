@@ -234,8 +234,14 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 7: Administration
 
-- [ ] **7.1** SCR07 Dashboard
+- [x] **7.1** SCR07 Dashboard (2026-12-18)
       🗄️ Aggregate queries with native SQL: when to step outside the ORM (the MyBatis way, inside JPA)
+      enrollment-service `dashboard/`: a read-only `DashboardRepository` with native SQL on interface projections
+      (`COUNT(*) FILTER`, `generate_series`, `AT TIME ZONE`) and one JPQL join to `student_info`, a local copy
+      of student names from `UserRegistered` (+ dev seed). Period select TODAY / WEEK / MONTH / ALL; days in the
+      browser's time zone. course-service `GET /api/admin/dashboard/courses` (one native query). Chart: Recharts via
+      shadcn `chart` (ADR 0002), dashboard route lazy-loaded.
+      Live: the first start read every past sign-up into `student_info` (new topic for the group: `earliest`).
 - [ ] **7.2** SCR09 Enrollment management + event timeline
       🗄️ `@OneToMany`, lazy loading and `LazyInitializationException`, `@EntityGraph` vs `JOIN FETCH`
 
