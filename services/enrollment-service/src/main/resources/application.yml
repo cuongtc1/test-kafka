@@ -18,8 +18,9 @@ spring:
         format_sql: true
   flyway:
     # db/migration: schema, after the shared V0_x migrations of eduflow-common (processed_event, outbox_event).
-    # No seed: enrollments are created by students.
-    locations: classpath:db/migration
+    # db/seed: copies of the students that user-service seeds (dev only): those never went through Kafka, so this
+    # service would not know their names otherwise. No enrollment seed: students create them.
+    locations: classpath:db/migration,classpath:db/seed
     out-of-order: true # same setting as the other services, for future shared migrations
   messages:
     basename: messages,messages-common
@@ -40,7 +41,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: com.eduflow.common.kafka.ErrorHandlingEventEnvelopeDeserializer # bad bytes go to the DLT
     listener:
-      # Per @KafkaListener: 3 threads for eduflow.course.events, 3 more for eduflow.payment.events
+      # Per @KafkaListener: 3 threads each for eduflow.course.events, eduflow.payment.events and eduflow.user.events
       concurrency: 3
 
 eduflow:
