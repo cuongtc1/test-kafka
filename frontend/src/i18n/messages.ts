@@ -84,6 +84,14 @@ export const messages = {
 	"course-admin.validation.wholeAmount": "Must be a whole amount in VND, at most {0} digits.",
 
 	// ================================================================
+	// SCR09 - Enrollment management (enrollment-admin)
+	// ================================================================
+	"enrollment-admin.info.noEvents": "No event was recorded for this enrollment.",
+	"enrollment-admin.info.noResults": "No enrollment matches these filters.",
+	"enrollment-admin.info.rebuilt":
+		"Rebuilt from the enrollment row: this enrollment is older than the timeline, so the seat and payment steps were not kept.",
+
+	// ================================================================
 	// SCR10 - Kafka monitor (event-monitor)
 	// ================================================================
 	"event-monitor.info.noDeadLetters": "No dead letter: every message was processed.",
