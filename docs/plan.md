@@ -253,9 +253,15 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         (UUID v7). `recorded_at` is a `@CreationTimestamp`. `LazyTimelineTest` shows the lazy collection and
         `LazyInitializationException` outside the transaction (open-in-view is off).
         Live: dev backfill 20 Requested + 10 Confirmed + 10 Cancelled; a new enrollment got its 4 rows.
-  - [ ] **7.2b** SCR09 view: admin list filtered by status, course and student name or email, server-side paging
-        (20 per page), and the timeline of one enrollment
-        🗄️ `@EntityGraph` vs `JOIN FETCH`, why `JOIN FETCH` and paging do not mix, `Specification` / `Page`
+  - [x] **7.2b** SCR09 view: admin list filtered by status, course and student name or email, server-side paging
+        (20 per page), and the timeline of one enrollment (2026-12-18)
+        🗄️ `@EntityGraph` vs `JOIN FETCH`, paging a collection fetch, `Specification` / `Page`
+        `GET /api/admin/enrollments` (Specification; the student filter is a subquery on `student_info`, names of a
+        page in one `findAllById`) and `GET /api/admin/enrollments/{id}` (`@EntityGraph(attributePaths = "events")`:
+        one SELECT with a LEFT JOIN). Finding: Hibernate 7.4 no longer pages a `JOIN FETCH` in memory (HHH90003004
+        of Hibernate 5/6); it limits the enrollments in a subquery, then joins the events (`FetchTimelineTest`).
+        Frontend: table + filters in the URL + timeline dialog (source service, time until recorded, note on
+        rebuilt timelines); course titles from course-service. Live: 22 enrollments, 2 pages, both timeline kinds.
   - [ ] **7.2c** Manual cancel of a PENDING enrollment by an admin: CANCELLED with reason `cancelledByAdmin`,
         `EnrollmentCancelled` published, course-service releases the seat when it is still reserved; a payment
         result arriving later is recorded in the timeline and ignored (no refund modelled)
