@@ -87,6 +87,9 @@ class EnrollApiTest {
 				.as("the student comes from the token").isEqualTo(STUDENT);
 		UUID eventId = jdbc.queryForObject("SELECT event_id FROM outbox_event WHERE message_key = ?", UUID.class,
 				enrollmentId.toString());
+		assertThat(jdbc.queryForMap("SELECT event_type, event_id FROM enrollment_event WHERE enrollment_id = ?",
+				enrollmentId)).as("the first line of the timeline").containsEntry("event_type", "ENROLLMENT_REQUESTED")
+				.containsEntry("event_id", eventId);
 
 		EventEnvelope<?> published = consume(enrollmentId.toString());
 		assertThat(published.eventId()).as("the outbox row's id").isEqualTo(eventId);

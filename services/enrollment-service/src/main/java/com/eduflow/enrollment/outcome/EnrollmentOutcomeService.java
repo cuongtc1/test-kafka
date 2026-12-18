@@ -2,6 +2,7 @@ package com.eduflow.enrollment.outcome;
 
 import com.eduflow.common.idempotency.ProcessedEventGuard;
 import com.eduflow.common.outbox.OutboxWriter;
+import com.eduflow.contracts.EventEnvelope;
 import com.eduflow.contracts.event.EnrollmentCancelled;
 import com.eduflow.contracts.event.EnrollmentConfirmed;
 import com.eduflow.enrollment.domain.Enrollment;
@@ -14,11 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The last step of the enrollment saga: the enrollment becomes CONFIRMED or CANCELLED, and the outcome is published
- * for notification-service (phase 6).
+ * for notification-service (phase 6). Every answer, and the outcome itself, is added to the enrollment's timeline.
  *
  * <p>
- * Each method is one transaction: the {@code processed_event} mark, the new status and the event in the outbox are
- * saved together, or not at all.
+ * Each method is one transaction: the {@code processed_event} mark, the new status, the timeline rows and the event in
+ * the outbox are saved together, or not at all.
  */
 @Service
 public class EnrollmentOutcomeService {
@@ -43,15 +44,18 @@ public class EnrollmentOutcomeService {
 	 *             when the enrollment is unknown or no longer pending: nothing is saved, the record ends up in the DLT
 	 */
 	@Transactional
-	public void confirm(UUID eventId, UUID enrollmentId) {
-		if (!guard.markProcessed(eventId, CONSUMER)) {
-			log.info("Skipping event {}: already processed", eventId);
+	public void confirm(EventEnvelope<?> answer, UUID enrollmentId) {
+		if (!guard.markProcessed(answer.eventId(), CONSUMER)) {
+			log.info("Skipping event {}: already processed", answer.eventId());
 			return;
 		}
 		Enrollment enrollment = find(enrollmentId);
-		// No save(): the entity is managed, Hibernate writes the new status at commit (dirty checking)
+		enrollment.record(answer);
+		// No save(): the entity is managed, Hibernate writes the new status at commit (dirty checking) and inserts the
+		// new timeline rows (cascade)
 		enrollment.confirm();
-		outbox.add(new EnrollmentConfirmed(enrollment.getId(), enrollment.getCourseId(), enrollment.getStudentId()));
+		enrollment.record(outbox.add(
+				new EnrollmentConfirmed(enrollment.getId(), enrollment.getCourseId(), enrollment.getStudentId())));
 		log.info("Confirmed enrollment {}", enrollmentId);
 	}
 
@@ -60,16 +64,32 @@ public class EnrollmentOutcomeService {
 	 *             when the enrollment is unknown or no longer pending: nothing is saved, the record ends up in the DLT
 	 */
 	@Transactional
-	public void cancel(UUID eventId, UUID enrollmentId, String reasonCode) {
-		if (!guard.markProcessed(eventId, CONSUMER)) {
-			log.info("Skipping event {}: already processed", eventId);
+	public void cancel(EventEnvelope<?> answer, UUID enrollmentId, String reasonCode) {
+		if (!guard.markProcessed(answer.eventId(), CONSUMER)) {
+			log.info("Skipping event {}: already processed", answer.eventId());
 			return;
 		}
 		Enrollment enrollment = find(enrollmentId);
+		enrollment.record(answer);
 		enrollment.cancel(reasonCode);
-		outbox.add(new EnrollmentCancelled(enrollment.getId(), enrollment.getCourseId(), enrollment.getStudentId(),
-				reasonCode));
+		enrollment.record(outbox.add(new EnrollmentCancelled(enrollment.getId(), enrollment.getCourseId(),
+				enrollment.getStudentId(), reasonCode)));
 		log.info("Cancelled enrollment {}: {}", enrollmentId, reasonCode);
+	}
+
+	/**
+	 * An answer that does not change the status (SeatReserved: the payment decides): only added to the timeline.
+	 *
+	 * @throws IllegalStateException
+	 *             when the enrollment is unknown: nothing is saved, the record ends up in the DLT
+	 */
+	@Transactional
+	public void record(EventEnvelope<?> answer, UUID enrollmentId) {
+		if (!guard.markProcessed(answer.eventId(), CONSUMER)) {
+			log.info("Skipping event {}: already processed", answer.eventId());
+			return;
+		}
+		find(enrollmentId).record(answer);
 	}
 
 	private Enrollment find(UUID enrollmentId) {

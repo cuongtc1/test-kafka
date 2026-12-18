@@ -1,13 +1,20 @@
 package com.eduflow.enrollment.domain;
 
+import com.eduflow.contracts.EventEnvelope;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 import org.springframework.data.annotation.CreatedDate;
@@ -52,6 +59,17 @@ public class Enrollment {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
+	/**
+	 * The timeline, oldest first. {@code mappedBy}: the foreign key belongs to {@link EnrollmentEvent#getEnrollment},
+	 * this side only mirrors it. LAZY (the default of {@code @OneToMany}): loading an enrollment does not load its
+	 * events; they are read on first access, which needs an open session (a transaction here, open-in-view is off).
+	 * {@code cascade = ALL}: an event added to the list is inserted with the enrollment, no repository needed.
+	 * {@code orphanRemoval}: an event taken out of the list would be deleted (never done: the timeline only grows).
+	 */
+	@OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("occurredAt ASC, id ASC") // id: UUID v7, in insertion order, for two events of the same microsecond
+	private List<EnrollmentEvent> events = new ArrayList<>();
+
 	/** For Hibernate only. */
 	protected Enrollment() {
 	}
@@ -83,6 +101,14 @@ public class Enrollment {
 		requirePending("cancel");
 		status = EnrollmentStatus.CANCELLED;
 		this.reasonCode = reasonCode;
+	}
+
+	/**
+	 * Adds a saga event to the timeline, whatever the status: an answer may also arrive after the outcome it caused
+	 * was recorded (the course and payment topics are read by separate listeners).
+	 */
+	public void record(EventEnvelope<?> event) {
+		events.add(new EnrollmentEvent(this, event));
 	}
 
 	/** The saga ends once: a second outcome for one enrollment means a bug upstream, never a case to hide. */
@@ -118,5 +144,10 @@ public class Enrollment {
 
 	public Instant getUpdatedAt() {
 		return updatedAt;
+	}
+
+	/** Read-only view: events are added through {@link #record} only. */
+	public List<EnrollmentEvent> getEvents() {
+		return Collections.unmodifiableList(events);
 	}
 }

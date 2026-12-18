@@ -15,6 +15,7 @@ import com.eduflow.enrollment.domain.Enrollment;
 import com.eduflow.enrollment.domain.EnrollmentRepository;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,7 @@ class SagaOutcomeTest {
 				.containsEntry("message_key", enrollment.getId().toString())
 				.containsEntry("student_id", enrollment.getStudentId().toString());
 		assertThat(row(enrollment.getId())).containsEntry("status", "CONFIRMED").containsEntry("reason_code", null);
+		assertThat(timeline(enrollment.getId())).containsExactly("PAYMENT_COMPLETED", "ENROLLMENT_CONFIRMED");
 	}
 
 	@Test
@@ -63,6 +65,9 @@ class SagaOutcomeTest {
 				.containsEntry("reason_code", "saga.error.cardExpired");
 		assertThat(row(enrollment.getId())).containsEntry("status", "CANCELLED").containsEntry("reason_code",
 				"saga.error.cardExpired");
+		assertThat(jdbc.queryForList("SELECT reason_code FROM enrollment_event WHERE enrollment_id = ?", String.class,
+				enrollment.getId())).as("the answer and the outcome both keep the reason")
+				.containsExactly("saga.error.cardExpired", "saga.error.cardExpired");
 	}
 
 	@Test
@@ -84,6 +89,22 @@ class SagaOutcomeTest {
 
 		assertThat(row(enrollment.getId())).containsEntry("status", "PENDING");
 		assertThat(outcomes(enrollment.getId())).isZero();
+		assertThat(timeline(enrollment.getId())).containsExactly("SEAT_RESERVED");
+	}
+
+	@Test
+	void aSeatAnswerReadAfterThePaymentTakesItsPlaceInTheTimeline() {
+		Enrollment enrollment = pending();
+		// course-service sends SeatReserved first, but this service reads the two topics with separate listeners
+		var reserved = earlier(EventEnvelope.of(
+				new SeatReserved(enrollment.getId(), enrollment.getCourseId(), enrollment.getStudentId(), PRICE)));
+		var paid = EventEnvelope.of(new PaymentCompleted(enrollment.getId(), UUID.randomUUID(), PRICE));
+
+		listener.onPaymentEvent(paid);
+		listener.onCourseEvent(reserved);
+
+		assertThat(timeline(enrollment.getId())).as("ordered by when each event occurred, not when it was read")
+				.containsExactly("SEAT_RESERVED", "PAYMENT_COMPLETED", "ENROLLMENT_CONFIRMED");
 	}
 
 	@Test
@@ -95,6 +116,7 @@ class SagaOutcomeTest {
 		listener.onPaymentEvent(event); // the same eventId again, as after a consumer crash before the offset commit
 
 		assertThat(outcomes(enrollment.getId())).isOne();
+		assertThat(timeline(enrollment.getId())).hasSize(2);
 	}
 
 	@Test
@@ -111,6 +133,7 @@ class SagaOutcomeTest {
 		assertThat(row(enrollment.getId())).containsEntry("status", "CONFIRMED");
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM processed_event WHERE event_id IN (?, ?)", Integer.class,
 				late.eventId(), unknown.eventId())).as("rolled back with the rest: a retry runs again").isZero();
+		assertThat(timeline(enrollment.getId())).doesNotContain("PAYMENT_FAILED");
 	}
 
 	private Enrollment pending() {
@@ -137,6 +160,17 @@ class SagaOutcomeTest {
 				WHERE envelope -> 'payload' ->> 'enrollmentId' = ?
 					AND event_type IN ('EnrollmentConfirmed', 'EnrollmentCancelled')
 				""", enrollmentId.toString());
+	}
+
+	/** The same event, one second older: two events created in a row may get the same microsecond. */
+	private static <T extends EventPayload> EventEnvelope<T> earlier(EventEnvelope<T> event) {
+		return new EventEnvelope<>(event.eventId(), event.type(), event.version(), event.occurredAt().minusSeconds(1),
+				event.payload());
+	}
+
+	private List<String> timeline(UUID enrollmentId) {
+		return jdbc.queryForList("SELECT event_type FROM enrollment_event WHERE enrollment_id = ? ORDER BY occurred_at, id",
+				String.class, enrollmentId);
 	}
 
 	private int outcomes(UUID enrollmentId) {

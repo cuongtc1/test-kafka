@@ -56,7 +56,8 @@ public class EnrollService {
 			}
 			throw e;
 		}
-		outbox.add(new EnrollmentRequested(enrollment.getId(), courseId, studentId));
+		// First line of the timeline: inserted at commit through the cascade, with the outbox row
+		enrollment.record(outbox.add(new EnrollmentRequested(enrollment.getId(), courseId, studentId)));
 		return EnrollmentResponse.of(enrollment);
 	}
 
