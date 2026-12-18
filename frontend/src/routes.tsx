@@ -7,7 +7,7 @@ import { LoginPage } from "@/pages/auth/LoginPage"
 import { RegisterPage } from "@/pages/auth/RegisterPage"
 import { CatalogPage } from "@/pages/catalog/CatalogPage"
 import { CourseDetailPage } from "@/pages/catalog/CourseDetailPage"
-import { ComingSoon } from "@/pages/ComingSoon"
+import { EnrollmentAdminPage } from "@/pages/enrollment-admin/EnrollmentAdminPage"
 import { MyCoursesPage } from "@/pages/enrollments/MyCoursesPage"
 import { EventMonitorPage } from "@/pages/monitor/EventMonitorPage"
 import { NotFound } from "@/pages/NotFound"
@@ -62,10 +62,7 @@ export const router = createBrowserRouter([
 						path: "/admin/courses",
 						element: <CourseAdminPage />,
 					},
-					{
-						path: "/admin/enrollments",
-						element: <ComingSoon code="SCR09" title="Enrollment management" step="7.2" />,
-					},
+					{ path: "/admin/enrollments", element: <EnrollmentAdminPage /> },
 					{ path: "/admin/events", element: <EventMonitorPage /> },
 				],
 			},

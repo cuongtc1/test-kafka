@@ -25,6 +25,7 @@ export default defineConfig({
 			"/api/admin/courses": COURSE_SERVICE,
 			"/api/admin/dashboard/courses": COURSE_SERVICE,
 			"/api/admin/dashboard/enrollments": ENROLLMENT_SERVICE,
+			"/api/admin/enrollments": ENROLLMENT_SERVICE,
 			"/api/topics": COURSE_SERVICE,
 			"/api/enrollments": ENROLLMENT_SERVICE,
 			"/api/notifications": NOTIFICATION_SERVICE,
