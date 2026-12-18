@@ -243,10 +243,16 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       shadcn `chart` (ADR 0002), dashboard route lazy-loaded.
       Live: the first start read every past sign-up into `student_info` (new topic for the group: `earliest`).
 - [ ] **7.2** SCR09 Enrollment management + event timeline, split in three (each its own branch, merged in order):
-  - [ ] **7.2a** Event timeline: an `enrollment_event` table (child of `Enrollment`) with one row per saga event
+  - [x] **7.2a** Event timeline: an `enrollment_event` table (child of `Enrollment`) with one row per saga event
         (Requested, SeatReserved, SeatRejected, PaymentCompleted / Failed, Confirmed / Cancelled), backfilled for
-        the enrollments that already exist
+        the enrollments that already exist (2026-12-18)
         🗄️ `@OneToMany` / `@ManyToOne`, cascade and `orphanRemoval`, lazy loading and `LazyInitializationException`
+        V4: real foreign key + unique partial index on `event_id`; backfill = Requested at `created_at` and the
+        outcome at `updated_at` (`event_id` NULL). `Enrollment.record(envelope)` adds a row, saved by the cascade in
+        the transaction of the `processed_event` mark and the outbox row. Ordered by `occurred_at`, then `id`
+        (UUID v7). `recorded_at` is a `@CreationTimestamp`. `LazyTimelineTest` shows the lazy collection and
+        `LazyInitializationException` outside the transaction (open-in-view is off).
+        Live: dev backfill 20 Requested + 10 Confirmed + 10 Cancelled; a new enrollment got its 4 rows.
   - [ ] **7.2b** SCR09 view: admin list filtered by status, course and student name or email, server-side paging
         (20 per page), and the timeline of one enrollment
         🗄️ `@EntityGraph` vs `JOIN FETCH`, why `JOIN FETCH` and paging do not mix, `Specification` / `Page`
