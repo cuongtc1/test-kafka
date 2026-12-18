@@ -15,7 +15,7 @@ export function hasPending(enrollments: readonly MyEnrollment[] | undefined): bo
  * The course names of a list of enrollments, in one call: each course once, in a stable order (so the path, and the
  * request, do not change when only a status does). `null` when there is nothing to ask.
  */
-export function summariesPath(enrollments: readonly MyEnrollment[] | undefined): string | null {
+export function summariesPath(enrollments: readonly { courseId: string }[] | undefined): string | null {
 	const ids = [...new Set(enrollments?.map((enrollment) => enrollment.courseId))].sort()
 	return ids.length === 0 ? null : `/api/courses/summaries?ids=${ids.map(encodeURIComponent).join(",")}`
 }

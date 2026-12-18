@@ -64,6 +64,12 @@ export const messages = {
 	"notifications.info.empty": "No notification yet. You will find news about your enrollments here.",
 
 	// ================================================================
+	// SCR07 - Dashboard (dashboard)
+	// ================================================================
+	"dashboard.info.noEnrollments": "No enrollment yet.",
+	"dashboard.info.noFinishedEnrollments": "No enrollment finished in this period.",
+
+	// ================================================================
 	// SCR08 - Course management (course-admin)
 	// ================================================================
 	"course-admin.confirm.unpublish": "Students will no longer find {0} in the catalog. Existing enrollments are kept.",

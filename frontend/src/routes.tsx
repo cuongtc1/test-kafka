@@ -51,7 +51,13 @@ export const router = createBrowserRouter([
 			{
 				element: <AppLayout />,
 				children: [
-					{ path: "/admin", element: <ComingSoon code="SCR07" title="Dashboard" step="7.1" /> },
+					{
+						// Loaded on first visit: keeps Recharts (docs/adr/0002) out of the bundle students download
+						path: "/admin",
+						lazy: async () => ({
+							Component: (await import("@/pages/dashboard/DashboardPage")).DashboardPage,
+						}),
+					},
 					{
 						path: "/admin/courses",
 						element: <CourseAdminPage />,

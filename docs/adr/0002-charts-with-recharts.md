@@ -21,8 +21,8 @@ Choose **(2)**: `recharts` (dependency added by `npx shadcn add chart`) and the 
 
 ## Consequences
 
-- About 100 kB (gzip) more JavaScript, loaded with the app. Acceptable for an admin screen of a learning project;
-  route-based code splitting can move it out of the first load later.
+- About 100 kB (gzip) more JavaScript. The dashboard route is loaded lazily (react-router `lazy`), so the chart code is
+  only downloaded when an admin opens SCR07, not on the first load.
 - Chart colors come from CSS variables (`--chart-1`... or our status tokens), so they follow the light palette
   (docs/rules/ui-theme.md) without raw color codes in components.
 - New charts (step 7.2 and later) reuse the same component instead of adding another library.
