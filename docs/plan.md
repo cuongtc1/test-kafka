@@ -242,8 +242,18 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       browser's time zone. course-service `GET /api/admin/dashboard/courses` (one native query). Chart: Recharts via
       shadcn `chart` (ADR 0002), dashboard route lazy-loaded.
       Live: the first start read every past sign-up into `student_info` (new topic for the group: `earliest`).
-- [ ] **7.2** SCR09 Enrollment management + event timeline
-      🗄️ `@OneToMany`, lazy loading and `LazyInitializationException`, `@EntityGraph` vs `JOIN FETCH`
+- [ ] **7.2** SCR09 Enrollment management + event timeline, split in three (each its own branch, merged in order):
+  - [ ] **7.2a** Event timeline: an `enrollment_event` table (child of `Enrollment`) with one row per saga event
+        (Requested, SeatReserved, SeatRejected, PaymentCompleted / Failed, Confirmed / Cancelled), backfilled for
+        the enrollments that already exist
+        🗄️ `@OneToMany` / `@ManyToOne`, cascade and `orphanRemoval`, lazy loading and `LazyInitializationException`
+  - [ ] **7.2b** SCR09 view: admin list filtered by status, course and student name or email, server-side paging
+        (20 per page), and the timeline of one enrollment
+        🗄️ `@EntityGraph` vs `JOIN FETCH`, why `JOIN FETCH` and paging do not mix, `Specification` / `Page`
+  - [ ] **7.2c** Manual cancel of a PENDING enrollment by an admin: CANCELLED with reason `cancelledByAdmin`,
+        `EnrollmentCancelled` published, course-service releases the seat when it is still reserved; a payment
+        result arriving later is recorded in the timeline and ignored (no refund modelled)
+        🧠 Compensation when a saga is interrupted from outside, late events
 
 ## Phase 8: Advanced
 
