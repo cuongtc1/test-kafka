@@ -9,6 +9,8 @@ public enum EnrollmentMessageKey implements MessageKey {
 
 	ALREADY_ENROLLED("course-detail.error.alreadyEnrolled"),
 
+	DASHBOARD_UNKNOWN_TIME_ZONE("dashboard.error.unknownTimeZone"),
+
 	// Cancellation reasons. Other services decide them and put only the key in their events (course-service:
 	// SeatRejected, payment-service: PaymentFailed); this service turns the stored key into text for the student.
 	SAGA_CARD_EXPIRED("saga.error.cardExpired"),
