@@ -29,7 +29,7 @@ to teach many Kafka concepts while still running on a modest machine.
 | Service | Responsibility | Publishes | Consumes |
 |---|---|---|---|
 | user-service | Sign-up, login (JWT), user profile | `UserRegistered` | — |
-| course-service | Course management, **reserving / releasing seats** | `CoursePublished`, `CourseUpdated`, `SeatReserved`, `SeatRejected` | `EnrollmentRequested`, `PaymentFailed` |
+| course-service | Course management, **reserving / releasing seats** | `CoursePublished`, `CourseUpdated`, `SeatReserved`, `SeatRejected` | `EnrollmentRequested`, `EnrollmentCancelled`, `PaymentFailed` |
 | enrollment-service | Creates enrollments, tracks their status | `EnrollmentRequested`, `EnrollmentConfirmed`, `EnrollmentCancelled` | `SeatReserved`, `SeatRejected`, `PaymentCompleted`, `PaymentFailed` |
 | payment-service | **Simulated** payment (configurable failure rate) | `PaymentCompleted`, `PaymentFailed` | `SeatReserved` |
 | notification-service | Email (Mailpit), in-app notifications, live event stream for the monitor screen | — | all topics |
@@ -50,6 +50,11 @@ Student clicks "Enroll"
 
 No service "orchestrates" the whole flow; each one only reacts to the events it cares about (choreography).
 The **compensation** (releasing the seat when payment fails) is the heart of the Saga.
+
+**Manual cancellation** (SCR09): an admin may cancel an enrollment that is still PENDING. enrollment-service publishes
+`EnrollmentCancelled` (reason `saga.error.cancelledByAdmin`) and course-service gives the seat back if it holds one.
+Answers that arrive later are added to the timeline and change nothing; a completed payment is not refunded.
+`EnrollmentCancelled` also follows a failed payment: whichever of the two events is read first releases the seat.
 
 ## 4. Kafka topics
 
