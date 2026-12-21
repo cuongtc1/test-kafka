@@ -86,10 +86,14 @@ export const messages = {
 	// ================================================================
 	// SCR09 - Enrollment management (enrollment-admin)
 	// ================================================================
+	"enrollment-admin.confirm.cancel":
+		"The enrollment of {0} in {1} is still being processed. Its seat goes back to the course, and the student is told. A payment already on its way is not refunded.",
 	"enrollment-admin.info.noEvents": "No event was recorded for this enrollment.",
 	"enrollment-admin.info.noResults": "No enrollment matches these filters.",
 	"enrollment-admin.info.rebuilt":
 		"Rebuilt from the enrollment row: this enrollment is older than the timeline, so the seat and payment steps were not kept.",
+	"enrollment-admin.info.tooLate": "Arrived after the cancellation: recorded, but it changed nothing.",
+	"enrollment-admin.success.cancelled": "The enrollment of {0} was cancelled.",
 
 	// ================================================================
 	// SCR10 - Kafka monitor (event-monitor)

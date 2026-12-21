@@ -1,7 +1,7 @@
 import { LoadError } from "@/components/LoadError"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
-import { stepOf, timeOnTheWay, type EnrollmentDetail, type StepTone } from "@/enrollments/admin"
+import { arrivedTooLate, stepOf, timeOnTheWay, type EnrollmentDetail, type StepTone } from "@/enrollments/admin"
 import { EnrollmentStatusBadge } from "@/enrollments/EnrollmentStatusBadge"
 import { message } from "@/i18n/messages"
 import { formatInstantDateTime } from "@/lib/format"
@@ -50,7 +50,8 @@ function Body({ detail }: { detail: ApiGetState<EnrollmentDetail> }) {
 	if (detail.data === undefined) {
 		return <Skeleton className="h-64" />
 	}
-	const { enrollment, timeline } = detail.data
+	const { data } = detail
+	const { enrollment, timeline } = data
 	const rebuilt = timeline.some((entry) => entry.eventId === null)
 	return (
 		<div className="flex flex-col gap-4">
@@ -83,6 +84,11 @@ function Body({ detail }: { detail: ApiGetState<EnrollmentDetail> }) {
 										{onTheWay && ` · recorded ${onTheWay} later`}
 									</span>
 									{entry.reason && <span className="text-sm text-destructive">{entry.reason}</span>}
+									{arrivedTooLate(entry, data) && (
+										<span className="text-sm text-muted-foreground">
+											{message("enrollment-admin.info.tooLate")}
+										</span>
+									)}
 								</div>
 							</li>
 						)

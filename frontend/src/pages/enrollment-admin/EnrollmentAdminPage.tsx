@@ -24,6 +24,7 @@ import { message } from "@/i18n/messages"
 import { formatInstantDateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useApiGet, type ApiGetState } from "@/lib/useApiGet"
+import { CancelDialog } from "./CancelDialog"
 import { TimelineDialog } from "./TimelineDialog"
 
 /** Radix Select items cannot have an empty value, so "no filter" is this sentinel. */
@@ -35,7 +36,8 @@ const STATUS_CHOICES: { value: EnrollmentStatus; label: string }[] = [
 	{ value: "CANCELLED", label: "Cancelled" },
 ]
 
-/** SCR09: every enrollment, filtered by student, course and status, and the event timeline of each one. */
+/** SCR09: every enrollment, filtered by student, course and status, the event timeline of each one, and a way out
+ * for one that is stuck. */
 export function EnrollmentAdminPage() {
 	const [params, setParams] = useSearchParams()
 	const query = readEnrollmentQuery(params)
@@ -48,6 +50,7 @@ export function EnrollmentAdminPage() {
 		...(summaries.data ?? []).map((course): [string, string] => [course.id, course.title]),
 	])
 	const [opened, setOpened] = useState<AdminEnrollment | null>(null)
+	const [toCancel, setToCancel] = useState<AdminEnrollment | null>(null)
 
 	/** Any filter change goes back to page 1. Typing replaces the history entry; other changes add one. */
 	function change(next: Partial<EnrollmentQuery>, replace = false) {
@@ -113,6 +116,7 @@ export function EnrollmentAdminPage() {
 				titles={titles}
 				titlesLoading={summaries.loading}
 				onOpen={setOpened}
+				onCancel={setToCancel}
 				onPage={(page) => change({ page })}
 			/>
 
@@ -120,6 +124,13 @@ export function EnrollmentAdminPage() {
 				enrollmentId={opened?.id ?? null}
 				courseTitle={opened ? (titles.get(opened.courseId) ?? null) : null}
 				onClose={() => setOpened(null)}
+			/>
+
+			<CancelDialog
+				enrollment={toCancel}
+				courseTitle={toCancel ? (titles.get(toCancel.courseId) ?? null) : null}
+				onClose={() => setToCancel(null)}
+				onDone={enrollments.reload}
 			/>
 		</div>
 	)
@@ -130,10 +141,11 @@ type TableProps = {
 	titles: Map<string, string>
 	titlesLoading: boolean
 	onOpen: (enrollment: AdminEnrollment) => void
+	onCancel: (enrollment: AdminEnrollment) => void
 	onPage: (page: number) => void
 }
 
-function EnrollmentTable({ enrollments, titles, titlesLoading, onOpen, onPage }: TableProps) {
+function EnrollmentTable({ enrollments, titles, titlesLoading, onOpen, onCancel, onPage }: TableProps) {
 	const { data, error, loading, reload } = enrollments
 	if (error) {
 		return <LoadError error={error} onRetry={reload} />
@@ -158,7 +170,7 @@ function EnrollmentTable({ enrollments, titles, titlesLoading, onOpen, onPage }:
 							<TableHead>Course</TableHead>
 							<TableHead>Status</TableHead>
 							<TableHead>Requested</TableHead>
-							<TableHead className="pr-4 text-right">Events</TableHead>
+							<TableHead className="pr-4 text-right">Actions</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -196,6 +208,11 @@ function EnrollmentTable({ enrollments, titles, titlesLoading, onOpen, onPage }:
 									{formatInstantDateTime(enrollment.createdAt)}
 								</TableCell>
 								<TableCell className="pr-4 text-right">
+									{enrollment.status === "PENDING" && (
+										<Button size="sm" variant="outline" onClick={() => onCancel(enrollment)}>
+											Cancel
+										</Button>
+									)}
 									<Button size="sm" variant="ghost" onClick={() => onOpen(enrollment)}>
 										<History data-icon="inline-start" />
 										Timeline

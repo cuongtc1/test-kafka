@@ -68,6 +68,22 @@ export function timeOnTheWay(entry: TimelineEntry): string | null {
 	return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`
 }
 
+/** Reason code of a manual cancellation: the only one after which an answer of the saga may still arrive. */
+const CANCELLED_BY_ADMIN = "saga.error.cancelledByAdmin"
+
+/**
+ * True for an answer this enrollment received after an admin had cancelled it. Compared by the time it was recorded:
+ * a payment may have been made just before the cancellation and still arrive after it.
+ */
+export function arrivedTooLate(entry: TimelineEntry, { enrollment, timeline }: EnrollmentDetail): boolean {
+	const cancelled = timeline.find((other) => other.type === "ENROLLMENT_CANCELLED")
+	return (
+		enrollment.reasonCode === CANCELLED_BY_ADMIN &&
+		cancelled !== undefined &&
+		Date.parse(entry.recordedAt) > Date.parse(cancelled.recordedAt)
+	)
+}
+
 const STATUSES: readonly EnrollmentStatus[] = ["PENDING", "CONFIRMED", "CANCELLED"]
 
 /** The table's filters, kept in the URL (?student, course, status, 1-based page). */
