@@ -62,6 +62,11 @@ public class SeatReservationService {
 			log.info("Skipping EnrollmentRequested {}: already processed", eventId);
 			return;
 		}
+		if (reservations.findById(request.enrollmentId())
+				.filter(row -> row.getStatus() == SeatReservation.Status.CANCELLED).isPresent()) {
+			log.warn("Ignoring the request of enrollment {}: it was cancelled in the meantime", request.enrollmentId());
+			return;
+		}
 		Course course = courses.findById(request.courseId()).orElse(null);
 		if (course == null || !course.isOpenForEnrollment()) {
 			reject(request, CourseMessageKey.SAGA_COURSE_UNAVAILABLE);

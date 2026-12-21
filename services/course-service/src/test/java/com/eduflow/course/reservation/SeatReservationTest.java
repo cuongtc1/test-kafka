@@ -37,7 +37,7 @@ class SeatReservationTest {
 	private KafkaTemplate<Object, Object> kafka;
 
 	@Autowired
-	private EnrollmentRequestListener listener;
+	private EnrollmentEventsListener listener;
 
 	@Autowired
 	private CourseRepository courses;

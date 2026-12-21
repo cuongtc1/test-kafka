@@ -23,7 +23,9 @@ import org.springframework.data.domain.Persistable;
 public class SeatReservation implements Persistable<UUID> {
 
 	public enum Status {
-		RESERVED, RELEASED
+		RESERVED, RELEASED,
+		/** The enrollment was cancelled before any seat was reserved: no seat is held, and none may be any more. */
+		CANCELLED
 	}
 
 	@Id
@@ -41,7 +43,8 @@ public class SeatReservation implements Persistable<UUID> {
 	@Column(nullable = false, length = 20)
 	private Status status;
 
-	@Column(name = "reserved_at", nullable = false, updatable = false)
+	/** {@code null} when no seat was ever held ({@link Status#CANCELLED}). */
+	@Column(name = "reserved_at", updatable = false)
 	private Instant reservedAt;
 
 	@Column(name = "released_at")
@@ -60,6 +63,13 @@ public class SeatReservation implements Persistable<UUID> {
 		this.status = Status.RESERVED;
 		this.reservedAt = reservedAt;
 		this.isNew = true;
+	}
+
+	/** Remembers an enrollment cancelled before its seat was reserved. */
+	public static SeatReservation cancelledBeforehand(UUID enrollmentId, UUID courseId, UUID studentId) {
+		var reservation = new SeatReservation(enrollmentId, courseId, studentId, null);
+		reservation.status = Status.CANCELLED;
+		return reservation;
 	}
 
 	/**
