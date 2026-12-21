@@ -242,7 +242,7 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       browser's time zone. course-service `GET /api/admin/dashboard/courses` (one native query). Chart: Recharts via
       shadcn `chart` (ADR 0002), dashboard route lazy-loaded.
       Live: the first start read every past sign-up into `student_info` (new topic for the group: `earliest`).
-- [ ] **7.2** SCR09 Enrollment management + event timeline, split in three (each its own branch, merged in order):
+- [x] **7.2** SCR09 Enrollment management + event timeline, split in three (each its own branch, merged in order):
   - [x] **7.2a** Event timeline: an `enrollment_event` table (child of `Enrollment`) with one row per saga event
         (Requested, SeatReserved, SeatRejected, PaymentCompleted / Failed, Confirmed / Cancelled), backfilled for
         the enrollments that already exist (2026-12-18)
@@ -262,10 +262,17 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         of Hibernate 5/6); it limits the enrollments in a subquery, then joins the events (`FetchTimelineTest`).
         Frontend: table + filters in the URL + timeline dialog (source service, time until recorded, note on
         rebuilt timelines); course titles from course-service. Live: 22 enrollments, 2 pages, both timeline kinds.
-  - [ ] **7.2c** Manual cancel of a PENDING enrollment by an admin: CANCELLED with reason `cancelledByAdmin`,
+  - [x] **7.2c** Manual cancel of a PENDING enrollment by an admin: CANCELLED with reason `cancelledByAdmin`,
         `EnrollmentCancelled` published, course-service releases the seat when it is still reserved; a payment
-        result arriving later is recorded in the timeline and ignored (no refund modelled)
+        result arriving later is recorded in the timeline and ignored (no refund modelled) (2026-12-21)
         🧠 Compensation when a saga is interrupted from outside, late events
+        `POST /api/admin/enrollments/{id}/cancel` (409 unless PENDING). Every status change locks the enrollment row
+        (`@Lock(PESSIMISTIC_WRITE)`): without it, a payment and an admin at the same moment published two outcomes.
+        course-service reads `EnrollmentCancelled` in the same listener as `EnrollmentRequested`; it releases the seat
+        by state, whichever of `PaymentFailed` and `EnrollmentCancelled` is read first. V3 there: a cancellation
+        without a reservation is remembered, so a request replayed from the DLT later takes no seat.
+        Live: payment-service stopped, enrollment stuck, cancelled in SCR09 → seat back; payment-service started →
+        the late `PaymentFailed` in the timeline, nothing on the DLT.
 
 ## Phase 8: Advanced
 
