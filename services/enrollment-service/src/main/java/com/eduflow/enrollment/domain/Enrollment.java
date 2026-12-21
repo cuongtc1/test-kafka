@@ -1,6 +1,7 @@
 package com.eduflow.enrollment.domain;
 
 import com.eduflow.contracts.EventEnvelope;
+import com.eduflow.enrollment.EnrollmentMessageKey;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -101,6 +102,19 @@ public class Enrollment {
 		requirePending("cancel");
 		status = EnrollmentStatus.CANCELLED;
 		this.reasonCode = reasonCode;
+	}
+
+	/** An admin ends a saga that is still running (SCR09). Its answers may still arrive: {@link #isCancelledByAdmin}. */
+	public void cancelByAdmin() {
+		cancel(EnrollmentMessageKey.SAGA_CANCELLED_BY_ADMIN.code());
+	}
+
+	/**
+	 * The one case where an answer after the end is expected: the other services did not know about the cancellation
+	 * when they answered.
+	 */
+	public boolean isCancelledByAdmin() {
+		return EnrollmentMessageKey.SAGA_CANCELLED_BY_ADMIN.code().equals(reasonCode);
 	}
 
 	/**

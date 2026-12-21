@@ -23,6 +23,7 @@ public enum NotificationMessageKey implements MessageKey {
 
 	// Cancellation reasons. Other services decide them and put only the key in their events; the cancellation email
 	// and notification quote their text.
+	SAGA_CANCELLED_BY_ADMIN("saga.error.cancelledByAdmin"),
 	SAGA_CARD_EXPIRED("saga.error.cardExpired"),
 	SAGA_COURSE_UNAVAILABLE("saga.error.courseUnavailable"),
 	SAGA_INSUFFICIENT_FUNDS("saga.error.insufficientFunds"),

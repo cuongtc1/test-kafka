@@ -41,7 +41,8 @@ public class EnrollmentOutcomeService {
 
 	/**
 	 * @throws IllegalStateException
-	 *             when the enrollment is unknown or no longer pending: nothing is saved, the record ends up in the DLT
+	 *             when the enrollment is unknown or already ended by the saga: nothing is saved, the record ends up in
+	 *             the DLT. After a cancellation by an admin the answer is only added to the timeline.
 	 */
 	@Transactional
 	public void confirm(EventEnvelope<?> answer, UUID enrollmentId) {
@@ -49,8 +50,11 @@ public class EnrollmentOutcomeService {
 			log.info("Skipping event {}: already processed", answer.eventId());
 			return;
 		}
-		Enrollment enrollment = find(enrollmentId);
+		Enrollment enrollment = findForUpdate(enrollmentId);
 		enrollment.record(answer);
+		if (isTooLate(enrollment, answer)) {
+			return;
+		}
 		// No save(): the entity is managed, Hibernate writes the new status at commit (dirty checking) and inserts the
 		// new timeline rows (cascade)
 		enrollment.confirm();
@@ -61,7 +65,8 @@ public class EnrollmentOutcomeService {
 
 	/**
 	 * @throws IllegalStateException
-	 *             when the enrollment is unknown or no longer pending: nothing is saved, the record ends up in the DLT
+	 *             when the enrollment is unknown or already ended by the saga: nothing is saved, the record ends up in
+	 *             the DLT. After a cancellation by an admin the answer is only added to the timeline.
 	 */
 	@Transactional
 	public void cancel(EventEnvelope<?> answer, UUID enrollmentId, String reasonCode) {
@@ -69,8 +74,11 @@ public class EnrollmentOutcomeService {
 			log.info("Skipping event {}: already processed", answer.eventId());
 			return;
 		}
-		Enrollment enrollment = find(enrollmentId);
+		Enrollment enrollment = findForUpdate(enrollmentId);
 		enrollment.record(answer);
+		if (isTooLate(enrollment, answer)) {
+			return;
+		}
 		enrollment.cancel(reasonCode);
 		enrollment.record(outbox.add(new EnrollmentCancelled(enrollment.getId(), enrollment.getCourseId(),
 				enrollment.getStudentId(), reasonCode)));
@@ -90,6 +98,24 @@ public class EnrollmentOutcomeService {
 			return;
 		}
 		find(enrollmentId).record(answer);
+	}
+
+	/**
+	 * An admin cancelled while this answer was on its way: expected, not a bug, so no DLT. The seat is given back by
+	 * course-service, which reads EnrollmentCancelled. A completed payment is not refunded (not modelled).
+	 */
+	private static boolean isTooLate(Enrollment enrollment, EventEnvelope<?> answer) {
+		if (!enrollment.isCancelledByAdmin()) {
+			return false;
+		}
+		log.warn("{} arrived after an admin cancelled enrollment {}: only recorded in its timeline", answer.type(),
+				enrollment.getId());
+		return true;
+	}
+
+	private Enrollment findForUpdate(UUID enrollmentId) {
+		return enrollments.findForUpdateById(enrollmentId)
+				.orElseThrow(() -> new IllegalStateException("Unknown enrollment " + enrollmentId));
 	}
 
 	private Enrollment find(UUID enrollmentId) {
