@@ -1,0 +1,64 @@
+/*
+ * The train of TransitMap.tsx is a dash of the enrollment line: moving the dash along the path makes it run through the
+ * curves. The component sets --train-*; the percentages of the stops are the `arrival` values of its STOPS.
+ */
+.transit-train path {
+	animation: transit-run 16s ease-in-out infinite;
+}
+
+.transit-arrival {
+	opacity: 0;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: transit-arrive 16s ease-out infinite;
+	/* Negative: already in the middle of its cycle when the page opens, in step with the train */
+	animation-delay: calc((var(--arrival) - 1) * 16s);
+}
+
+@keyframes transit-run {
+	0% {
+		stroke-dashoffset: var(--train-start);
+	}
+	20%,
+	26% {
+		stroke-dashoffset: var(--train-stop-1);
+	}
+	40%,
+	46% {
+		stroke-dashoffset: var(--train-stop-2);
+	}
+	58%,
+	64% {
+		stroke-dashoffset: var(--train-stop-3);
+	}
+	74%,
+	82% {
+		stroke-dashoffset: var(--train-stop-4);
+	}
+	100% {
+		stroke-dashoffset: var(--train-end);
+	}
+}
+
+@keyframes transit-arrive {
+	0% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	8%,
+	100% {
+		opacity: 0;
+		transform: scale(2.4);
+	}
+}
+
+/* The train waits at the second station */
+@media (prefers-reduced-motion: reduce) {
+	.transit-train path {
+		animation: none;
+		stroke-dashoffset: var(--train-stop-2);
+	}
+	.transit-arrival {
+		animation: none;
+	}
+}
