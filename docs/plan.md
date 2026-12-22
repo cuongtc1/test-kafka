@@ -290,8 +290,13 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         steps so far, `GET /api/courses/summaries` the topic name (both fetched in the same SELECT). Pages poll every
         second instead of two while an enrollment is PENDING, so each station is seen.
         🗄️ N+1 on a `@OneToMany`: one SELECT per enrollment, avoided with `@EntityGraph`
-  - [ ] **7.3c** Admin screens (SCR07 to SCR10): dashboard cards and chart, tables, the SCR09 timeline as stations of
+  - [x] **7.3c** Admin screens (SCR07 to SCR10): dashboard cards and chart, tables, the SCR09 timeline as stations of
         the same line, Kafka monitor; then every screen checked at phone width and by keyboard
+        ✅ 2026-12-22: native date input replaced by our own calendar (`react-day-picker`, through shadcn), select boxes
+        redrawn, tables become blocks on a phone. Found on the way: the monitor stayed on "Connecting" for up to 20 s,
+        because an SSE response sends its headers only with its first byte; the server now sends a comment at once.
+        For step 8.1: the dev `enrollment.events.DLT` holds a real dead letter (`No title for course ...`): the course
+        "Kafka Streams" is older than the course events, so notification-service never learned its title.
 
 ## Phase 8: Advanced
 

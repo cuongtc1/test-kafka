@@ -56,6 +56,12 @@ shadcn declares colors with `oklch(...)`; the hex value is in the comment next t
   A line always comes with the name of its topic, never the color alone.
 - On yellow, a line needs a white casing around it: teal and orange only reach about 2:1 on it.
 - Enrollment status is always shown with **text or an icon**, never by color alone.
+- **Boards**: live figures (dashboard numbers, live events) sit on an aubergine panel with yellow figures, like a
+  departure board. One board per page; everything else stays on white panels.
+- No native `<select>` or date input: their pop-ups belong to the browser and ignore the palette. Use `SelectBox` and
+  `DateField` (`src/components`).
+- Tables use `DataTable`: below 768 px each row becomes a block, and a cell shows its `data-label` in front.
+- Text from outside (exception messages, JSON) needs `wrap-anywhere`: one long class name is wider than a phone.
 - Corner radius `--radius: 0.75rem` for a soft, friendly feel.
 - Use tokens only; never write raw color codes in components. Tailwind classes follow the token names: `bg-primary`,
   `text-muted-foreground`, `bg-brand text-brand-foreground`...

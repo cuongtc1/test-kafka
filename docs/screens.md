@@ -23,9 +23,9 @@ The message area is the key prefix in `messages.properties` (see `docs/rules/mes
 
 | Code | Screen | Message area | Main content | Service |
 |---|---|---|---|---|
-| SCR07 | Dashboard | `dashboard` | Stat cards: course count, enrollments today, success rate. Latest enrollments. | course, enrollment |
+| SCR07 | Dashboard | `dashboard` | A board of figures (courses, seats, enrollments, success rate) for a chosen period, enrollments per day, latest enrollments. | course, enrollment |
 | SCR08 | Course management | `course-admin` | Course table, create/edit in a dialog, publish / unpublish. | course |
-| SCR09 | Enrollment management | `enrollment-admin` | All enrollments, filter by status / course, event timeline of each enrollment. | enrollment |
+| SCR09 | Enrollment management | `enrollment-admin` | All enrollments, filter by status / course, event timeline of each enrollment, drawn as stations on a line. | enrollment |
 | SCR10 | Kafka monitor | `event-monitor` | **Live event stream** (SSE), browse DLT messages, adjust the **payment failure rate** to exercise the compensation path. | notification, payment |
 
 ## Common layout
