@@ -23,10 +23,13 @@ import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -46,6 +49,7 @@ import org.testcontainers.kafka.KafkaContainer;
  */
 @DirtiesContext
 @Testcontainers
+@ExtendWith(OutputCaptureExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
 		"spring.kafka.producer.value-serializer=com.eduflow.common.kafka.EventEnvelopeSerializer",
 		"spring.kafka.consumer.value-deserializer=com.eduflow.common.kafka.ErrorHandlingEventEnvelopeDeserializer",
@@ -74,7 +78,7 @@ class DeadLetterIntegrationTest {
 	}
 
 	@Test
-	void aFailingEventIsRetriedThenSentToTheDeadLetterTopic() throws Exception {
+	void aFailingEventIsRetriedThenSentToTheDeadLetterTopic(CapturedOutput output) throws Exception {
 		var envelope = send(new PaymentFailed(UUID.randomUUID(), UUID.randomUUID(), FAILING_REASON));
 
 		ConsumerRecord<String, byte[]> dead = awaitDeadLetter(envelope.key());
@@ -82,10 +86,15 @@ class DeadLetterIntegrationTest {
 		assertThat(listener.attemptsFor(envelope.key())).as("1 try + 2 retries").isEqualTo(3);
 		assertThat(new EventEnvelopeDeserializer().deserialize(DLT, dead.value())).isEqualTo(envelope);
 		assertThat(header(dead, KafkaHeaders.DLT_EXCEPTION_MESSAGE)).contains("boom");
+		assertThat(output.getOut().lines().filter(line -> line.contains("Attempt") && line.contains(envelope.key())))
+				.as("each failed attempt, with its reason")
+				.hasSize(3)
+				.allMatch(line -> line.contains("boom"));
+		awaitGaveUp(output, envelope.key());
 	}
 
 	@Test
-	void aPoisonMessageGoesToTheDeadLetterTopicWithoutRetry() {
+	void aPoisonMessageGoesToTheDeadLetterTopicWithoutRetry(CapturedOutput output) {
 		String key = UUID.randomUUID().toString();
 		byte[] poison = "this is not an event".getBytes(StandardCharsets.UTF_8);
 		try (var producer = new KafkaProducer<>(Map.<String, Object>of(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
@@ -98,6 +107,16 @@ class DeadLetterIntegrationTest {
 		assertThat(dead.value()).as("original bytes kept").isEqualTo(poison);
 		assertThat(header(dead, KafkaHeaders.DLT_EXCEPTION_FQCN)).endsWith("DeserializationException");
 		assertThat(listener.attemptsFor(key)).as("listener never called").isZero();
+		awaitGaveUp(output, key);
+		assertThat(output.getOut().lines().filter(line -> line.contains("Attempt") && line.contains(key)))
+				.as("one attempt, no retry")
+				.hasSize(1);
+	}
+
+	/** Logged just after the record reached the DLT, so the test may be a little ahead of it. */
+	private static void awaitGaveUp(CapturedOutput output, String key) {
+		await().atMost(Duration.ofSeconds(5)).until(
+				() -> output.getOut().lines().anyMatch(line -> line.contains("Gave up on") && line.contains(key)));
 	}
 
 	private EventEnvelope<PaymentFailed> send(PaymentFailed payload) throws Exception {

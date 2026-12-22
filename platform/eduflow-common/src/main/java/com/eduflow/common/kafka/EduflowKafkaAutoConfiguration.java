@@ -50,8 +50,10 @@ public class EduflowKafkaAutoConfiguration {
 				(record, exception) -> new TopicPartition(EventTopics.dlt(record.topic()), record.partition()));
 
 		var retry = properties.retry();
-		return new DefaultErrorHandler(recoverer,
+		var errorHandler = new DefaultErrorHandler(recoverer,
 				new FixedBackOff(retry.interval().toMillis(), retry.maxAttempts() - 1L));
+		errorHandler.setRetryListeners(new FailedDeliveryLogger(retry.maxAttempts()));
+		return errorHandler;
 	}
 
 	/** Creates the business topics and their DLTs at startup (the broker refuses to auto-create topics). */
