@@ -300,7 +300,10 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
 
 ## Phase 8: Advanced
 
-- [ ] **8.1** DLT drill: send a broken message on purpose, watch retries, inspect the DLT, replay
+- [x] **8.1** DLT drill: send a broken message on purpose, watch retries, inspect the DLT, replay
+      ✅ 2026-12-22: four exercises in `docs/dlt-drill.md`. 1 to 3 were run for real (3 with a wrong mail port instead of
+      stopping Mailpit); 4, a real dead letter, is left for the user. Found on the way: retries were logged without
+      their reason and dead letters not at all; `FailedDeliveryLogger` in `eduflow-common` now logs both.
 - [ ] **8.2** Scale consumers: run 2 payment-service instances, observe partition assignment and rebalancing
       🧠 Rebalance, partition assignment
 - [ ] **8.3** GitHub Actions CI: build, test, Spotless check
