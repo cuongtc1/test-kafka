@@ -273,6 +273,18 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         without a reservation is remembered, so a request replayed from the DLT later takes no seat.
         Live: payment-service stopped, enrollment stuck, cancelled in SCR09 → seat back; payment-service started →
         the late `PaymentFailed` in the timeline, nothing on the DLT.
+- [ ] **7.3** Visual redesign, "the transit map" (design direction left to Claude by the user, 2026-12-22). Every
+      course topic is a line with its own color, every enrollment a journey whose stations are the saga steps.
+      Signage yellow and aubergine replace white and indigo; still a light theme (Rule 8), no behavior or API change.
+      Split in three (each its own branch, merged in order):
+  - [ ] **7.3a** Foundation, login and sign-up: new palette in `docs/rules/ui-theme.md` and `index.css` with measured
+        contrasts, one color token per topic line, a signage typeface for headings, header and sidebar; login and
+        sign-up get a full-height yellow panel with a drawn transit map and a train running along it
+        (still when the system asks for reduced motion)
+  - [ ] **7.3b** Student screens (SCR03 to SCR06): course cards in the color of their line, course detail, and the
+        enrollment shown as a journey (requested, seat, payment, enrolled) that advances while the saga runs
+  - [ ] **7.3c** Admin screens (SCR07 to SCR10): dashboard cards and chart, tables, the SCR09 timeline as stations of
+        the same line, Kafka monitor; then every screen checked at phone width and by keyboard
 
 ## Phase 8: Advanced
 
