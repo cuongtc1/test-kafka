@@ -2,16 +2,16 @@ import { LoadError } from "@/components/LoadError"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { arrivedTooLate, stepOf, timeOnTheWay, type EnrollmentDetail, type StepTone } from "@/enrollments/admin"
+import { StationDot } from "@/enrollments/StationDot"
 import { EnrollmentStatusBadge } from "@/enrollments/EnrollmentStatusBadge"
 import { message } from "@/i18n/messages"
-import { formatInstantDateTime } from "@/lib/format"
-import { cn } from "@/lib/utils"
+import { formatInstantDateTime, formatStepTime } from "@/lib/format"
 import { useApiGet, type ApiGetState } from "@/lib/useApiGet"
 
-const DOT: Record<StepTone, string> = {
-	neutral: "bg-primary",
-	success: "bg-success",
-	failure: "bg-destructive",
+const LOOK: Record<StepTone, "passed" | "arrived" | "failed"> = {
+	neutral: "passed",
+	success: "arrived",
+	failure: "failed",
 }
 
 /** The event timeline of one enrollment, oldest first. `enrollmentId` null: closed. */
@@ -30,7 +30,7 @@ export function TimelineDialog({
 		<Dialog open={enrollmentId !== null} onOpenChange={(open) => !open && onClose()}>
 			<DialogContent className="sm:max-w-xl">
 				<DialogHeader>
-					<DialogTitle>Enrollment timeline</DialogTitle>
+					<DialogTitle className="text-2xl font-bold">Enrollment timeline</DialogTitle>
 					<DialogDescription>
 						{detail.data
 							? `${detail.data.enrollment.studentName ?? "Unknown student"} · ${courseTitle ?? "Course not available"}`
@@ -57,7 +57,10 @@ function Body({ detail }: { detail: ApiGetState<EnrollmentDetail> }) {
 		<div className="flex flex-col gap-4">
 			<div className="flex flex-wrap items-center gap-2 text-sm">
 				<EnrollmentStatusBadge status={enrollment.status} />
-				<span className="text-muted-foreground">{enrollment.studentEmail ?? enrollment.studentId}</span>
+				<span className="text-muted-foreground">
+					{enrollment.studentEmail ?? enrollment.studentId} · requested{" "}
+					{formatInstantDateTime(enrollment.createdAt)}
+				</span>
 			</div>
 			{timeline.length === 0 ? (
 				<p className="text-sm text-muted-foreground">{message("enrollment-admin.info.noEvents")}</p>
@@ -67,16 +70,16 @@ function Body({ detail }: { detail: ApiGetState<EnrollmentDetail> }) {
 						const step = stepOf(entry.type)
 						const onTheWay = timeOnTheWay(entry)
 						return (
-							<li key={entry.eventId ?? `${entry.type}-${index}`} className="flex gap-3">
+							<li key={entry.eventId ?? `${entry.type}-${index}`} className="flex gap-4">
 								<div className="flex flex-col items-center">
-									<span className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", DOT[step.tone])} />
-									{index < timeline.length - 1 && <span className="w-px flex-1 bg-border" />}
+									<StationDot look={LOOK[step.tone]} />
+									{index < timeline.length - 1 && <span className="w-1.5 flex-1 bg-primary" />}
 								</div>
-								<div className="flex flex-1 flex-col gap-0.5 pb-4">
+								<div className="flex flex-1 flex-col gap-0.5 pb-6">
 									<div className="flex flex-wrap items-baseline justify-between gap-x-3">
-										<span className="font-medium">{step.label}</span>
-										<span className="text-xs text-muted-foreground tabular-nums">
-											{formatInstantDateTime(entry.occurredAt)}
+										<span className="font-heading text-lg leading-6 font-bold">{step.label}</span>
+										<span className="text-sm text-muted-foreground tabular-nums">
+											{formatStepTime(entry.occurredAt, enrollment.createdAt)}
 										</span>
 									</div>
 									<span className="text-xs text-muted-foreground">

@@ -2,12 +2,14 @@ import { History } from "lucide-react"
 import { useState } from "react"
 import { useSearchParams } from "react-router"
 import { LoadError } from "@/components/LoadError"
+import { DataTable } from "@/components/DataTable"
+import { PageHeader } from "@/components/PageHeader"
 import { Pager } from "@/components/Pager"
 import { SearchBox } from "@/components/SearchBox"
+import { SelectBox } from "@/components/SelectBox"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { AdminCourse, Page } from "@/courses/types"
 import {
 	adminEnrollmentsApiPath,
@@ -27,10 +29,8 @@ import { useApiGet, type ApiGetState } from "@/lib/useApiGet"
 import { CancelDialog } from "./CancelDialog"
 import { TimelineDialog } from "./TimelineDialog"
 
-/** Radix Select items cannot have an empty value, so "no filter" is this sentinel. */
-const ALL = "all"
-
-const STATUS_CHOICES: { value: EnrollmentStatus; label: string }[] = [
+const STATUS_CHOICES: { value: EnrollmentStatus | null; label: string }[] = [
+	{ value: null, label: "All statuses" },
 	{ value: "PENDING", label: "Processing" },
 	{ value: "CONFIRMED", label: "Enrolled" },
 	{ value: "CANCELLED", label: "Cancelled" },
@@ -59,14 +59,11 @@ export function EnrollmentAdminPage() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div>
-				<h1 className="font-heading text-2xl font-semibold">Enrollment management</h1>
-				<p className="text-muted-foreground">
-					{enrollments.data
-						? `${enrollments.data.page.totalElements} enrollments`
-						: !enrollments.error && "Loading enrollments..."}
-				</p>
-			</div>
+			<PageHeader title="Enrollment management">
+				{enrollments.data
+					? `${enrollments.data.page.totalElements} enrollments`
+					: !enrollments.error && "Loading enrollments..."}
+			</PageHeader>
 
 			<div className="flex flex-col gap-3 sm:flex-row">
 				<SearchBox
@@ -75,40 +72,23 @@ export function EnrollmentAdminPage() {
 					placeholder="Search by student name or email"
 					className="sm:flex-1"
 				/>
-				<Select
-					value={query.courseId ?? ALL}
-					onValueChange={(value) => change({ courseId: value === ALL ? null : value })}
-				>
-					<SelectTrigger className="bg-card sm:w-64" aria-label="Filter by course">
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value={ALL}>All courses</SelectItem>
-						{(courseChoices.data?.content ?? []).map((course) => (
-							<SelectItem key={course.id} value={course.id}>
-								{course.title}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-				<Select
-					value={query.status ?? ALL}
-					onValueChange={(value) =>
-						change({ status: STATUS_CHOICES.find((s) => s.value === value)?.value ?? null })
-					}
-				>
-					<SelectTrigger className="bg-card sm:w-40" aria-label="Filter by status">
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value={ALL}>All statuses</SelectItem>
-						{STATUS_CHOICES.map(({ value, label }) => (
-							<SelectItem key={value} value={value}>
-								{label}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
+				<SelectBox
+					aria-label="Filter by course"
+					className="w-full sm:w-64"
+					value={query.courseId}
+					choices={[
+						{ value: null, label: "All courses" },
+						...(courseChoices.data?.content ?? []).map(({ id, title }) => ({ value: id, label: title })),
+					]}
+					onChange={(courseId) => change({ courseId })}
+				/>
+				<SelectBox
+					aria-label="Filter by status"
+					className="w-full sm:w-44"
+					value={query.status}
+					choices={STATUS_CHOICES}
+					onChange={(status) => change({ status })}
+				/>
 			</div>
 
 			<EnrollmentTable
@@ -162,67 +142,63 @@ function EnrollmentTable({ enrollments, titles, titlesLoading, onOpen, onCancel,
 	}
 	return (
 		<div className={cn("flex flex-col gap-6 transition-opacity", loading && "opacity-60")} aria-busy={loading}>
-			<div className="rounded-xl border bg-card">
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead className="pl-4">Student</TableHead>
-							<TableHead>Course</TableHead>
-							<TableHead>Status</TableHead>
-							<TableHead>Requested</TableHead>
-							<TableHead className="pr-4 text-right">Actions</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{data.content.map((enrollment) => (
-							<TableRow key={enrollment.id}>
-								<TableCell className="max-w-64 pl-4">
+			<DataTable>
+				<TableHeader>
+					<TableRow>
+						<TableHead>Student</TableHead>
+						<TableHead>Course</TableHead>
+						<TableHead>Status</TableHead>
+						<TableHead>Requested</TableHead>
+						<TableHead className="text-right">Actions</TableHead>
+					</TableRow>
+				</TableHeader>
+				<TableBody>
+					{data.content.map((enrollment) => (
+						<TableRow key={enrollment.id}>
+							<TableCell className="max-w-64">
+								<div className="min-w-0">
 									<div className="truncate font-medium">
 										{enrollment.studentName ?? "Unknown student"}
 									</div>
 									<div className="truncate text-xs text-muted-foreground">
 										{enrollment.studentEmail ?? enrollment.studentId}
 									</div>
-								</TableCell>
-								<TableCell className="max-w-72">
-									<div className="truncate" title={titles.get(enrollment.courseId)}>
-										{titles.get(enrollment.courseId) ??
-											(titlesLoading ? (
-												<Skeleton className="h-4 w-40" />
-											) : (
-												"Course not available"
-											))}
-									</div>
-								</TableCell>
-								<TableCell>
-									<div className="flex flex-col items-start gap-1">
-										<EnrollmentStatusBadge status={enrollment.status} />
-										{enrollment.reason && (
-											<span className="max-w-64 text-xs whitespace-normal text-destructive">
-												{enrollment.reason}
-											</span>
-										)}
-									</div>
-								</TableCell>
-								<TableCell className="text-muted-foreground tabular-nums">
-									{formatInstantDateTime(enrollment.createdAt)}
-								</TableCell>
-								<TableCell className="pr-4 text-right">
-									{enrollment.status === "PENDING" && (
-										<Button size="sm" variant="outline" onClick={() => onCancel(enrollment)}>
-											Cancel
-										</Button>
+								</div>
+							</TableCell>
+							<TableCell className="max-w-72">
+								<div className="truncate" title={titles.get(enrollment.courseId)}>
+									{titles.get(enrollment.courseId) ??
+										(titlesLoading ? <Skeleton className="h-4 w-40" /> : "Course not available")}
+								</div>
+							</TableCell>
+							<TableCell>
+								<div className="flex flex-col items-start gap-1">
+									<EnrollmentStatusBadge status={enrollment.status} />
+									{enrollment.reason && (
+										<span className="max-w-64 text-xs whitespace-normal text-destructive">
+											{enrollment.reason}
+										</span>
 									)}
-									<Button size="sm" variant="ghost" onClick={() => onOpen(enrollment)}>
-										<History data-icon="inline-start" />
-										Timeline
+								</div>
+							</TableCell>
+							<TableCell data-label="Requested" className="text-muted-foreground tabular-nums">
+								{formatInstantDateTime(enrollment.createdAt)}
+							</TableCell>
+							<TableCell className="text-right">
+								{enrollment.status === "PENDING" && (
+									<Button size="sm" variant="outline" onClick={() => onCancel(enrollment)}>
+										Cancel
 									</Button>
-								</TableCell>
-							</TableRow>
-						))}
-					</TableBody>
-				</Table>
-			</div>
+								)}
+								<Button size="sm" variant="ghost" onClick={() => onOpen(enrollment)}>
+									<History data-icon="inline-start" />
+									Timeline
+								</Button>
+							</TableCell>
+						</TableRow>
+					))}
+				</TableBody>
+			</DataTable>
 			<Pager number={data.page.number} totalPages={data.page.totalPages} onPage={onPage} />
 		</div>
 	)
