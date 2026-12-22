@@ -1,5 +1,7 @@
 package com.eduflow.course.domain;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -21,6 +23,10 @@ public interface CourseRepository extends JpaRepository<Course, UUID>, JpaSpecif
 	@Override
 	@EntityGraph(attributePaths = "topic")
 	Page<Course> findAll(Specification<Course> spec, Pageable pageable);
+
+	/** Several courses with their topic, in one SELECT, whatever their status. Unknown ids are simply missing. */
+	@EntityGraph(attributePaths = "topic")
+	List<Course> findWithTopicByIdIn(Collection<UUID> ids);
 
 	/** One course with its topic, in one SELECT, only when it has the given status. */
 	@Query("select c from Course c join fetch c.topic where c.id = :id and c.status = :status")

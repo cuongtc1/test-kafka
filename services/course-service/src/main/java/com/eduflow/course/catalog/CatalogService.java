@@ -50,7 +50,7 @@ public class CatalogService {
 	 * Drafts stay hidden (nobody can have enrolled in one). Unknown ids are left out; the order is not guaranteed.
 	 */
 	public List<CourseSummaryResponse> summaries(Collection<UUID> ids) {
-		return courses.findAllById(ids).stream()
+		return courses.findWithTopicByIdIn(ids).stream()
 				.filter(course -> course.getStatus() != CourseStatus.DRAFT)
 				.map(CourseSummaryResponse::of)
 				.toList();

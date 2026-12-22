@@ -119,6 +119,7 @@ class CatalogApiTest {
 				.andExpect(jsonPath("$.length()").value(2))
 				.andExpect(jsonPath("$[*].title", containsInAnyOrder("Apache Kafka for Developers",
 						"Spreadsheet Tricks")))
+				.andExpect(jsonPath("$[*].topicName", containsInAnyOrder("Programming", "Business")))
 				.andExpect(jsonPath("$[0].startsOn").isNotEmpty());
 	}
 
