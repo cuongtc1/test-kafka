@@ -5,6 +5,7 @@ import { LoadError } from "@/components/LoadError"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SeatBadge } from "@/courses/SeatBadge"
+import { SeatBar } from "@/courses/SeatBar"
 import type { CourseDetail } from "@/courses/types"
 import { formatDate, formatPrice, weeksBetween } from "@/lib/format"
 import { useApiGet } from "@/lib/useApiGet"
@@ -106,16 +107,7 @@ function Seats({ seatsLeft, totalSeats }: { seatsLeft: number; totalSeats: numbe
 			<span className="text-sm text-muted-foreground">
 				{taken} of {totalSeats} seats taken
 			</span>
-			<div
-				className="h-2 overflow-hidden rounded-full bg-muted"
-				role="progressbar"
-				aria-label="Seats taken"
-				aria-valuemin={0}
-				aria-valuemax={totalSeats}
-				aria-valuenow={taken}
-			>
-				<div className="h-full rounded-full bg-primary" style={{ width: `${(taken / totalSeats) * 100}%` }} />
-			</div>
+			<SeatBar taken={taken} total={totalSeats} />
 		</div>
 	)
 }

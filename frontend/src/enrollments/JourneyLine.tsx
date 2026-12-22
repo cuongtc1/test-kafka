@@ -1,7 +1,7 @@
-import { Check, X } from "lucide-react"
-import { formatInstantDate, formatInstantDateTime, formatInstantTime } from "@/lib/format"
+import { formatStepTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { journeyOf, type Stop } from "./journey"
+import { StationDot } from "./StationDot"
 import type { MyEnrollment } from "./types"
 import "./journey.css"
 
@@ -53,21 +53,7 @@ function Station({
 }) {
 	return (
 		<li className="flex flex-col items-center gap-1.5 px-0.5 text-center text-xs leading-tight">
-			<span
-				className={cn(
-					"flex size-6 items-center justify-center rounded-full border-4 bg-card transition-colors duration-500 [&_svg]:size-3.5",
-					state === "ahead" && "border-input",
-					state === "passed" && "border-primary",
-					state === "passed" && terminus && "border-success bg-success text-success-foreground",
-					state === "failed" && "border-destructive bg-destructive text-destructive-foreground",
-				)}
-			>
-				{state === "failed" ? (
-					<X strokeWidth={4} />
-				) : (
-					state === "passed" && terminus && <Check strokeWidth={4} />
-				)}
-			</span>
+			<StationDot look={state === "passed" && terminus ? "arrived" : state} />
 			<span
 				className={cn(
 					"font-semibold",
@@ -78,14 +64,11 @@ function Station({
 				{label}
 				<span className="sr-only">, {SPOKEN[state]}</span>
 			</span>
-			{at && <span className="text-[11px] text-muted-foreground tabular-nums">{timeAt(at, startedAt)}</span>}
+			{at && (
+				<span className="text-[11px] text-muted-foreground tabular-nums">{formatStepTime(at, startedAt)}</span>
+			)}
 		</li>
 	)
-}
-
-/** The time alone, or with its date when the saga had to wait (a service was down) and went on another day. */
-function timeAt(at: string, startedAt: string): string {
-	return formatInstantDate(at) === formatInstantDate(startedAt) ? formatInstantTime(at) : formatInstantDateTime(at)
 }
 
 function Train() {

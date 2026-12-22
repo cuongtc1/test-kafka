@@ -4,6 +4,7 @@ import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/auth/auth-context"
 import { LoadError } from "@/components/LoadError"
+import { PageHeader } from "@/components/PageHeader"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -71,14 +72,16 @@ export function NotificationsPage() {
 	}
 
 	return (
-		<div className="flex max-w-3xl flex-col gap-6">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h1 className="font-heading text-4xl font-bold tracking-tight">Notifications</h1>
-				<Button variant="outline" onClick={markAllRead} disabled={markingAll || !unread.count}>
-					<CheckCheck data-icon="inline-start" />
-					Mark all as read
-				</Button>
-			</div>
+		<div className="flex flex-col gap-6">
+			<PageHeader
+				title="Notifications"
+				actions={
+					<Button variant="outline" size="lg" onClick={markAllRead} disabled={markingAll || !unread.count}>
+						<CheckCheck data-icon="inline-start" />
+						Mark all as read
+					</Button>
+				}
+			/>
 			{list.data === undefined ? (
 				list.error ? (
 					<LoadError error={list.error} onRetry={list.reload} />
@@ -92,7 +95,7 @@ export function NotificationsPage() {
 			) : (
 				<>
 					{byDay(list.data.content).map((day) => (
-						<section key={day.label} className="flex flex-col gap-2">
+						<section key={day.label} className="flex max-w-3xl flex-col gap-2">
 							<h2 className="font-heading text-xl font-bold">{day.label}</h2>
 							<ul className="flex flex-col">
 								{day.notifications.map((notification) => (
@@ -108,7 +111,7 @@ export function NotificationsPage() {
 					{hasMore(list.data, size) && (
 						<Button
 							variant="outline"
-							className="self-center"
+							className="self-start"
 							disabled={list.loading}
 							onClick={() => setSize(nextSize(size))}
 						>

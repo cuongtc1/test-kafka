@@ -1,6 +1,7 @@
 import { CalendarDays, UserRound } from "lucide-react"
 import { Link } from "react-router"
 import { LoadError } from "@/components/LoadError"
+import { PageHeader } from "@/components/PageHeader"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { LineName } from "@/courses/LineName"
@@ -29,10 +30,7 @@ export function MyCoursesPage() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div>
-				<h1 className="font-heading text-4xl font-bold tracking-tight">My courses</h1>
-				{pending && <p className="text-muted-foreground">{message("my-enrollments.info.processing")}</p>}
-			</div>
+			<PageHeader title="My courses">{pending && message("my-enrollments.info.processing")}</PageHeader>
 			{enrollments.data === undefined ? (
 				enrollments.error ? (
 					<LoadError error={enrollments.error} onRetry={enrollments.reload} />
