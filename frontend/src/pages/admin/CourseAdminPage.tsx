@@ -4,8 +4,11 @@ import { useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/auth/auth-context"
 import { LoadError } from "@/components/LoadError"
+import { DataTable } from "@/components/DataTable"
+import { PageHeader } from "@/components/PageHeader"
 import { Pager } from "@/components/Pager"
 import { SearchBox } from "@/components/SearchBox"
+import { SelectBox } from "@/components/SelectBox"
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -17,9 +20,10 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { LineName } from "@/courses/LineName"
+import { SeatBar } from "@/courses/SeatBar"
 import { StatusBadge } from "@/courses/StatusBadge"
 import type { AdminCourse, CourseStatus, Page, Topic } from "@/courses/types"
 import { message } from "@/i18n/messages"
@@ -30,10 +34,8 @@ import { useApiGet, type ApiGetState } from "@/lib/useApiGet"
 import { CourseFormDialog } from "./CourseFormDialog"
 import { adminCoursesApiPath, readAdminCourseQuery, toSearchParams, type AdminCourseQuery } from "./query"
 
-/** Radix Select items cannot have an empty value, so "no filter" is this sentinel. */
-const ALL = "all"
-
-const STATUS_CHOICES: { value: CourseStatus; label: string }[] = [
+const STATUS_CHOICES: { value: CourseStatus | null; label: string }[] = [
+	{ value: null, label: "All statuses" },
 	{ value: "DRAFT", label: "Draft" },
 	{ value: "PUBLISHED", label: "Published" },
 	{ value: "UNPUBLISHED", label: "Unpublished" },
@@ -95,20 +97,17 @@ export function CourseAdminPage() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="flex flex-wrap items-end justify-between gap-4">
-				<div>
-					<h1 className="font-heading text-2xl font-semibold">Course management</h1>
-					<p className="text-muted-foreground">
-						{courses.data
-							? `${courses.data.page.totalElements} courses`
-							: !courses.error && "Loading courses..."}
-					</p>
-				</div>
-				<Button onClick={() => openForm(null)} disabled={!topics.data}>
-					<Plus data-icon="inline-start" />
-					New course
-				</Button>
-			</div>
+			<PageHeader
+				title="Course management"
+				actions={
+					<Button size="lg" onClick={() => openForm(null)} disabled={!topics.data}>
+						<Plus data-icon="inline-start" />
+						New course
+					</Button>
+				}
+			>
+				{courses.data ? `${courses.data.page.totalElements} courses` : !courses.error && "Loading courses..."}
+			</PageHeader>
 
 			<div className="flex flex-col gap-3 sm:flex-row">
 				<SearchBox
@@ -117,40 +116,26 @@ export function CourseAdminPage() {
 					placeholder="Search by title or instructor"
 					className="sm:flex-1"
 				/>
-				<Select
-					value={query.topicId ?? ALL}
-					onValueChange={(value) => change({ topicId: value === ALL ? null : value })}
-				>
-					<SelectTrigger className="bg-card sm:w-48" aria-label="Filter by topic">
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value={ALL}>All topics</SelectItem>
-						{(topics.data ?? []).map((topic) => (
-							<SelectItem key={topic.id} value={topic.id}>
-								{topic.name}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-				<Select
-					value={query.status ?? ALL}
-					onValueChange={(value) =>
-						change({ status: STATUS_CHOICES.find((s) => s.value === value)?.value ?? null })
-					}
-				>
-					<SelectTrigger className="bg-card sm:w-40" aria-label="Filter by status">
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value={ALL}>All statuses</SelectItem>
-						{STATUS_CHOICES.map(({ value, label }) => (
-							<SelectItem key={value} value={value}>
-								{label}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
+				<SelectBox
+					aria-label="Filter by topic"
+					className="w-full sm:w-52"
+					value={query.topicId}
+					choices={[
+						{ value: null, label: "All topics" },
+						...(topics.data ?? []).map((topic) => ({
+							value: topic.id,
+							label: <LineName topicName={topic.name} className="font-normal" />,
+						})),
+					]}
+					onChange={(topicId) => change({ topicId })}
+				/>
+				<SelectBox
+					aria-label="Filter by status"
+					className="w-full sm:w-44"
+					value={query.status}
+					choices={STATUS_CHOICES}
+					onChange={(status) => change({ status })}
+				/>
 			</div>
 
 			<CourseTable
@@ -220,75 +205,88 @@ function CourseTable({ courses, busyId, onEdit, onPublish, onUnpublish, onPage }
 	}
 	return (
 		<div className={cn("flex flex-col gap-6 transition-opacity", loading && "opacity-60")} aria-busy={loading}>
-			<div className="rounded-xl border bg-card">
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead className="pl-4">Course</TableHead>
-							<TableHead>Topic</TableHead>
-							<TableHead>Status</TableHead>
-							<TableHead>Starts</TableHead>
-							<TableHead className="text-right">Price</TableHead>
-							<TableHead className="text-right">Seats</TableHead>
-							<TableHead className="pr-4 text-right">Actions</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{data.content.map((course) => (
-							<TableRow key={course.id}>
-								<TableCell className="max-w-72 pl-4">
-									<div className="truncate font-medium" title={course.title}>
+			<DataTable>
+				<TableHeader>
+					<TableRow>
+						<TableHead>Course</TableHead>
+						<TableHead>Topic</TableHead>
+						<TableHead>Status</TableHead>
+						<TableHead>Starts</TableHead>
+						<TableHead className="text-right">Price</TableHead>
+						<TableHead className="text-right">Seats</TableHead>
+						<TableHead className="text-right">Actions</TableHead>
+					</TableRow>
+				</TableHeader>
+				<TableBody>
+					{data.content.map((course) => (
+						<TableRow key={course.id}>
+							<TableCell className="max-w-72">
+								<div className="min-w-0">
+									<div className="truncate font-semibold" title={course.title}>
 										{course.title}
 									</div>
 									<div className="truncate text-muted-foreground">{course.instructor}</div>
-								</TableCell>
-								<TableCell>{course.topicName}</TableCell>
-								<TableCell>
-									<StatusBadge status={course.status} />
-								</TableCell>
-								<TableCell>{formatDate(course.startsOn)}</TableCell>
-								<TableCell className="text-right tabular-nums">{formatPrice(course.price)}</TableCell>
-								<TableCell className="text-right tabular-nums" title="Reserved / total">
-									{course.reservedSeats} / {course.totalSeats}
-								</TableCell>
-								<TableCell className="pr-4">
-									<div className="flex justify-end gap-2">
+								</div>
+							</TableCell>
+							<TableCell>
+								<LineName topicName={course.topicName} className="font-normal" />
+							</TableCell>
+							<TableCell>
+								<StatusBadge status={course.status} />
+							</TableCell>
+							<TableCell data-label="Starts">{formatDate(course.startsOn)}</TableCell>
+							<TableCell data-label="Price" className="text-right tabular-nums">
+								{formatPrice(course.price)}
+							</TableCell>
+							<TableCell data-label="Seats" className="text-right tabular-nums" title="Reserved / total">
+								<div className="inline-flex flex-col gap-1.5">
+									<span>
+										{course.reservedSeats} / {course.totalSeats}
+									</span>
+									<SeatBar
+										taken={course.reservedSeats}
+										total={course.totalSeats}
+										className="h-1.5 w-20"
+									/>
+								</div>
+							</TableCell>
+							<TableCell>
+								<div className="flex justify-end gap-2">
+									<Button
+										size="sm"
+										variant="ghost"
+										onClick={() => onEdit(course)}
+										aria-label={`Edit ${course.title}`}
+									>
+										<Pencil data-icon="inline-start" />
+										Edit
+									</Button>
+									{course.status === "PUBLISHED" ? (
 										<Button
 											size="sm"
-											variant="ghost"
-											onClick={() => onEdit(course)}
-											aria-label={`Edit ${course.title}`}
+											variant="outline"
+											className="w-24"
+											disabled={busyId === course.id}
+											onClick={() => onUnpublish(course)}
 										>
-											<Pencil data-icon="inline-start" />
-											Edit
+											Unpublish
 										</Button>
-										{course.status === "PUBLISHED" ? (
-											<Button
-												size="sm"
-												variant="outline"
-												className="w-24"
-												disabled={busyId === course.id}
-												onClick={() => onUnpublish(course)}
-											>
-												Unpublish
-											</Button>
-										) : (
-											<Button
-												size="sm"
-												className="w-24"
-												disabled={busyId === course.id}
-												onClick={() => onPublish(course)}
-											>
-												Publish
-											</Button>
-										)}
-									</div>
-								</TableCell>
-							</TableRow>
-						))}
-					</TableBody>
-				</Table>
-			</div>
+									) : (
+										<Button
+											size="sm"
+											className="w-24"
+											disabled={busyId === course.id}
+											onClick={() => onPublish(course)}
+										>
+											Publish
+										</Button>
+									)}
+								</div>
+							</TableCell>
+						</TableRow>
+					))}
+				</TableBody>
+			</DataTable>
 			<Pager number={data.page.number} totalPages={data.page.totalPages} onPage={onPage} />
 		</div>
 	)
