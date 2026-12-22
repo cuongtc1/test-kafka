@@ -304,7 +304,10 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       ✅ 2026-12-22: four exercises in `docs/dlt-drill.md`. 1 to 3 were run for real (3 with a wrong mail port instead of
       stopping Mailpit); 4, a real dead letter, is left for the user. Found on the way: retries were logged without
       their reason and dead letters not at all; `FailedDeliveryLogger` in `eduflow-common` now logs both.
-- [ ] **8.2** Scale consumers: run 2 payment-service instances, observe partition assignment and rebalancing
+- [x] **8.2** Scale consumers: run 2 payment-service instances, observe partition assignment and rebalancing
       🧠 Rebalance, partition assignment
+      ✅ 2026-12-22: five experiments in `docs/scaling-drill.md`, all run for real, with `infra/load/enroll-burst.mjs`
+      (new students enrolling at once). No service code changed. Two instances help only while there are fewer consumers
+      than partitions; one popular course stays on one partition; a crash freezes its partitions for 45 s.
 - [ ] **8.3** GitHub Actions CI: build, test, Spotless check
 - [ ] **8.4** Enable `obra/superpowers`, let several agents work on several services in parallel, compare with the step-by-step approach
