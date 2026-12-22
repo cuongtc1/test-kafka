@@ -1,0 +1,19 @@
+/* The train of JourneyLine.tsx rolls a little back and forth: something is happening between two stations */
+.journey-train {
+	animation: journey-roll 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes journey-roll {
+	from {
+		transform: translateX(-5px);
+	}
+	to {
+		transform: translateX(5px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.journey-train {
+		animation: none;
+	}
+}

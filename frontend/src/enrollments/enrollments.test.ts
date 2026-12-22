@@ -11,6 +11,7 @@ function enrollment(courseId: string, status: EnrollmentStatus = "CONFIRMED"): M
 		reason: null,
 		createdAt: "2026-12-16T08:00:00Z",
 		updatedAt: "2026-12-16T08:00:03Z",
+		steps: [],
 	}
 }
 

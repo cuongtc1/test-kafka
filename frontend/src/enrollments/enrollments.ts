@@ -2,9 +2,9 @@ import type { MyEnrollment } from "./types"
 
 /**
  * How often a page asks again while the saga is running. The saga usually ends within about 3 seconds (seat, then a
- * 2-second simulated payment), so the change shows up at most 2 seconds after it is stored.
+ * 2-second simulated payment): asking every second lets the student see each station of the journey go by.
  */
-export const POLL_INTERVAL_MS = 2000
+export const POLL_INTERVAL_MS = 1000
 
 /** True while one of the enrollments still waits for the saga: the page keeps polling until none does. */
 export function hasPending(enrollments: readonly MyEnrollment[] | undefined): boolean {

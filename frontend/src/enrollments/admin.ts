@@ -1,4 +1,4 @@
-import type { EnrollmentStatus } from "./types"
+import type { EnrollmentStatus, SagaEventType } from "./types"
 
 /** Shapes and helpers of the SCR09 enrollment management screen (enrollment-service `/api/admin/enrollments`). */
 
@@ -15,15 +15,6 @@ export type AdminEnrollment = {
 	createdAt: string
 	updatedAt: string
 }
-
-export type SagaEventType =
-	| "ENROLLMENT_REQUESTED"
-	| "SEAT_RESERVED"
-	| "SEAT_REJECTED"
-	| "PAYMENT_COMPLETED"
-	| "PAYMENT_FAILED"
-	| "ENROLLMENT_CONFIRMED"
-	| "ENROLLMENT_CANCELLED"
 
 /** One saga event. `eventId` is `null` for steps rebuilt from enrollments older than the timeline (step 7.2a). */
 export type TimelineEntry = {
