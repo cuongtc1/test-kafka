@@ -53,6 +53,9 @@ public class EventFeed {
 		subscriber.onTimeout(() -> unsubscribe(subscriber));
 		subscriber.onError(error -> unsubscribe(subscriber));
 		subscribers.add(subscriber);
+		// The server sends the response headers with the first byte. Without one now, a page that opens before any event
+		// would look like it is still connecting until the next heartbeat
+		sendComment(subscriber, "connected");
 		recent.forEach(event -> send(subscriber, event));
 		return subscriber;
 	}
@@ -67,14 +70,17 @@ public class EventFeed {
 	 */
 	@Scheduled(fixedRate = 20_000)
 	synchronized void heartbeat() {
-		List.copyOf(subscribers).forEach(subscriber -> {
-			try {
-				subscriber.send(SseEmitter.event().comment("heartbeat"));
-			}
-			catch (IOException ex) {
-				drop(subscriber, ex);
-			}
-		});
+		List.copyOf(subscribers).forEach(subscriber -> sendComment(subscriber, "heartbeat"));
+	}
+
+	/** A line the page ignores: it only shows that the connection is alive. */
+	private void sendComment(SseEmitter subscriber, String comment) {
+		try {
+			subscriber.send(SseEmitter.event().comment(comment));
+		}
+		catch (IOException ex) {
+			drop(subscriber, ex);
+		}
 	}
 
 	private void send(SseEmitter subscriber, MonitoredEvent event) {
