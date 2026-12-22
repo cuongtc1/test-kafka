@@ -1,0 +1,56 @@
+/* Not in a layer on purpose: these rules must win over the utility classes of the shadcn table cells */
+.data-table thead {
+	background: var(--muted);
+}
+
+@media (width >= 48rem) {
+	.data-table :is(th, td):first-child {
+		padding-left: 1rem;
+	}
+
+	.data-table :is(th, td):last-child {
+		padding-right: 1rem;
+	}
+}
+
+@media (width < 48rem) {
+	.data-table,
+	.data-table tbody {
+		display: block;
+	}
+
+	.data-table thead {
+		display: none;
+	}
+
+	.data-table tr {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		padding: 1rem;
+	}
+
+	.data-table tr > td {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		max-width: none;
+		padding: 0;
+		text-align: left;
+		white-space: normal;
+	}
+
+	.data-table tr > td:empty {
+		display: none;
+	}
+
+	.data-table td[data-label]::before {
+		content: attr(data-label);
+		flex-shrink: 0;
+		color: var(--muted-foreground);
+		font-family: "Geist Variable", sans-serif;
+		font-size: 0.875rem;
+		font-weight: 400;
+	}
+}

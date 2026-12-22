@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PageHeader } from "@/components/PageHeader"
+import { SelectBox } from "@/components/SelectBox"
 import { browserTimeZone, type Period, PERIODS } from "@/dashboard/dashboard"
 import { EnrollmentsChart } from "./EnrollmentsChart"
 import { LatestEnrollmentsCard } from "./LatestEnrollmentsCard"
@@ -15,21 +16,18 @@ export function DashboardPage() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h1 className="font-heading text-2xl font-semibold">Dashboard</h1>
-				<Select value={period} onValueChange={(value) => setPeriod(value as Period)}>
-					<SelectTrigger className="w-40" aria-label="Period">
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						{PERIODS.map(({ value, label }) => (
-							<SelectItem key={value} value={value}>
-								{label}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-			</div>
+			<PageHeader
+				title="Dashboard"
+				actions={
+					<SelectBox
+						aria-label="Period"
+						className="w-44"
+						value={period}
+						choices={PERIODS}
+						onChange={setPeriod}
+					/>
+				}
+			/>
 			<StatCards period={period} zone={zone} />
 			<EnrollmentsChart zone={zone} />
 			<LatestEnrollmentsCard />

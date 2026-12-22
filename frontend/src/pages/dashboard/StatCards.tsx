@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import { LoadError } from "@/components/LoadError"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
 	type CourseStats,
@@ -16,14 +15,14 @@ import { message } from "@/i18n/messages"
 import type { ApiGetState } from "@/lib/useApiGet"
 import { useApiGet } from "@/lib/useApiGet"
 
-/** The four figures on top of SCR07. Courses and seats are current; enrollments follow the chosen period. */
+/** The four figures on top of SCR07, as an indicator board. Courses and seats are current; enrollments follow the chosen period. */
 export function StatCards({ period, zone }: { period: Period; zone: string }) {
 	const courses = useApiGet<CourseStats>("/api/admin/dashboard/courses")
 	const enrollments = useApiGet<EnrollmentStats>(statsPath(period, zone))
 	const periodLabel = PERIODS.find((p) => p.value === period)?.label ?? ""
 
 	return (
-		<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<div className="grid gap-px overflow-hidden rounded-2xl bg-primary-foreground/25 text-primary-foreground sm:grid-cols-2 xl:grid-cols-4">
 			<StatCard title="Published courses" state={courses}>
 				{(c) => (
 					<Figure
@@ -74,28 +73,24 @@ function StatCard<T>({
 	children: (data: T) => ReactNode
 }) {
 	return (
-		<Card>
-			<CardHeader>
-				<CardDescription>{title}</CardDescription>
-			</CardHeader>
-			<CardContent>
-				{state.data !== undefined ? (
-					children(state.data)
-				) : state.error ? (
-					<LoadError error={state.error} onRetry={state.reload} />
-				) : (
-					<Skeleton className="h-14" />
-				)}
-			</CardContent>
-		</Card>
+		<section className="flex flex-col gap-3 bg-primary p-5 md:p-6">
+			<h2 className="text-sm text-primary-foreground/80">{title}</h2>
+			{state.data !== undefined ? (
+				children(state.data)
+			) : state.error ? (
+				<LoadError error={state.error} onRetry={state.reload} />
+			) : (
+				<Skeleton className="h-20 bg-primary-foreground/15" />
+			)}
+		</section>
 	)
 }
 
 function Figure({ value, detail }: { value: ReactNode; detail: string }) {
 	return (
-		<div className="flex flex-col gap-1">
-			<CardTitle className="font-heading text-3xl font-semibold tabular-nums">{value}</CardTitle>
-			<p className="text-sm text-muted-foreground">{detail}</p>
+		<div className="flex flex-col gap-2">
+			<p className="font-heading text-5xl leading-none font-bold text-brand tabular-nums">{value}</p>
+			<p className="text-sm text-primary-foreground/80">{detail}</p>
 		</div>
 	)
 }
