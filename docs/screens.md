@@ -14,10 +14,10 @@ The message area is the key prefix in `messages.properties` (see `docs/rules/mes
 
 | Code | Screen | Message area | Main content | Service |
 |---|---|---|---|---|
-| SCR03 | Course catalog | `catalog` | Grid of course cards: title, instructor, fee, **seats left**. Search, filter by topic. | course |
-| SCR04 | Course detail | `course-detail` | Description, schedule, seats left, **Enroll** button. Once enrolled, the status replaces the button. | course, enrollment |
-| SCR05 | My courses | `my-enrollments` | Enrollments with status `PENDING → CONFIRMED / CANCELLED`, **updated live** when the saga finishes, with the cancellation reason. | enrollment |
-| SCR06 | Notifications | `notifications` | In-app notifications (enrollment succeeded/failed...), mark as read. Bell icon in the header. | notification |
+| SCR03 | Course catalog | `catalog` | Grid of course tickets in the color of their topic's line: title, instructor, fee, **seats left**. Search, filter by topic. | course |
+| SCR04 | Course detail | `course-detail` | Station sign with the courses before and after it on its line. Description, schedule, seats left, **Enroll** button. Once enrolled, the journey (requested, seat reserved, paid, enrolled) replaces the button. | course, enrollment |
+| SCR05 | My courses | `my-enrollments` | Enrollments with status `PENDING → CONFIRMED / CANCELLED`, each as a journey **updated live** at every step of the saga, with the cancellation reason. | enrollment |
+| SCR06 | Notifications | `notifications` | In-app notifications by day (enrollment succeeded/failed...), mark as read. Bell icon in the header. | notification |
 
 ## Admin (`ADMIN`)
 

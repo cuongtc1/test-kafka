@@ -284,8 +284,12 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
         ✅ 2026-12-22: line colors chosen by calculation (blue, teal, magenta, orange stay apart for color-blind readers);
         Barlow for headings; the map is plain SVG and the train a moving dash of the enrollment line, no animation library.
         Below 1024 px the login panel is a band above the form; below 768 px the menu runs across the top.
-  - [ ] **7.3b** Student screens (SCR03 to SCR06): course cards in the color of their line, course detail, and the
+  - [x] **7.3b** Student screens (SCR03 to SCR06): course cards in the color of their line, course detail, and the
         enrollment shown as a journey (requested, seat, payment, enrolled) that advances while the saga runs
+        ✅ 2026-12-22: small backend additions, no contract change: `GET /api/enrollments/mine` also returns the saga
+        steps so far, `GET /api/courses/summaries` the topic name (both fetched in the same SELECT). Pages poll every
+        second instead of two while an enrollment is PENDING, so each station is seen.
+        🗄️ N+1 on a `@OneToMany`: one SELECT per enrollment, avoided with `@EntityGraph`
   - [ ] **7.3c** Admin screens (SCR07 to SCR10): dashboard cards and chart, tables, the SCR09 timeline as stations of
         the same line, Kafka monitor; then every screen checked at phone width and by keyboard
 
