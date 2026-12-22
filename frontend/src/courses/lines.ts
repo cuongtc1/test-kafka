@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react"
+
 export type Line = "programming" | "data" | "design" | "business" | "other"
 
 const LINE_OF_TOPIC: Record<string, Line> = {
@@ -12,11 +14,13 @@ export function lineOf(topicName: string): Line {
 	return Object.hasOwn(LINE_OF_TOPIC, topicName) ? LINE_OF_TOPIC[topicName] : "other"
 }
 
-/** Whole class names, because Tailwind only generates the classes it can read in the source. */
-export const LINE_STROKE: Record<Line, string> = {
-	programming: "stroke-line-programming",
-	data: "stroke-line-data",
-	design: "stroke-line-design",
-	business: "stroke-line-business",
-	other: "stroke-line-other",
+/** Sets `--line` for an element and everything inside it, which then uses `bg-(--line)`, `stroke-(--line)`... */
+export function lineColor(line: Line): CSSProperties {
+	return { "--line": `var(--line-${line})` } as CSSProperties
+}
+
+/** The courses just before and after this one on its line, in the order given (the catalog's: soonest start first). */
+export function neighbours<T extends { id: string }>(line: readonly T[], id: string): { previous?: T; next?: T } {
+	const index = line.findIndex((course) => course.id === id)
+	return index < 0 ? {} : { previous: line[index - 1], next: line[index + 1] }
 }

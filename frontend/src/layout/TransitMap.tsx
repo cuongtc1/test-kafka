@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import { LINE_STROKE, type Line } from "@/courses/lines"
+import { lineColor, type Line } from "@/courses/lines"
 import { cn } from "@/lib/utils"
 import { trackThrough, type Point } from "./track"
 import "./transit-map.css"
@@ -117,11 +117,13 @@ export function TransitMap({ className }: { className?: string }) {
 		<svg
 			viewBox="-20 40 860 570"
 			aria-hidden
-			className={cn("overflow-visible fill-none font-heading", className)}
+			className={cn("pointer-events-none overflow-visible fill-none font-heading select-none", className)}
 			style={TRAIN_POSITIONS}
 		>
 			{COURSE_LINES.map(({ line, points }) => (
-				<Rail key={line} d={trackThrough(points, RADIUS).d} className={LINE_STROKE[line]} />
+				<g key={line} style={lineColor(line)}>
+					<Rail d={trackThrough(points, RADIUS).d} className="stroke-(--line)" />
+				</g>
 			))}
 			<Rail d={JOURNEY.d} className="stroke-primary" wide />
 
@@ -179,7 +181,7 @@ export function TransitMap({ className }: { className?: string }) {
 }
 
 /** A line with the white casing that separates it from the yellow panel and from the lines it crosses. */
-function Rail({ d, className, wide = false }: { d: string; className: string; wide?: boolean }) {
+export function Rail({ d, className, wide = false }: { d: string; className: string; wide?: boolean }) {
 	return (
 		<>
 			<path d={d} className="stroke-card" strokeWidth={wide ? 24 : 18} />

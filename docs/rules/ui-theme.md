@@ -36,7 +36,8 @@ enrollment is a journey** whose stations are the saga steps. The colors come fro
 | `--line-business` | Business | `#EB681D` |
 | `--line-other` | Any other topic | `#6B7280` |
 
-`src/courses/lines.ts` maps a topic name to its line. The four colors were chosen by calculation: they stay apart for
+`src/courses/lines.ts` maps a topic name to its line. `style={lineColor(line)}` sets `--line` on an element; everything
+inside then uses `bg-(--line)`, `stroke-(--line)`... The four colors were chosen by calculation: they stay apart for
 readers with red-green color blindness (ΔE ≥ 9.7 between any two, target 8) and reach ≥ 3:1 on white.
 
 shadcn declares colors with `oklch(...)`; the hex value is in the comment next to each one.
@@ -57,6 +58,6 @@ shadcn declares colors with `oklch(...)`; the hex value is in the comment next t
 - Enrollment status is always shown with **text or an icon**, never by color alone.
 - Corner radius `--radius: 0.75rem` for a soft, friendly feel.
 - Use tokens only; never write raw color codes in components. Tailwind classes follow the token names: `bg-primary`,
-  `text-muted-foreground`, `bg-brand text-brand-foreground`, `stroke-line-data`...
+  `text-muted-foreground`, `bg-brand text-brand-foreground`...
 - Hovers use the pale `--accent`, never the full yellow: loud yellow hovers everywhere were rejected in step 4.1.
 - Decorative motion stops under `prefers-reduced-motion`.
