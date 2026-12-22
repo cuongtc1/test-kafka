@@ -1,18 +1,18 @@
-import { CalendarDays, UserRound } from "lucide-react"
 import type { ReactNode } from "react"
-import { Link, useLocation, useSearchParams } from "react-router"
+import { useSearchParams } from "react-router"
 import { LoadError } from "@/components/LoadError"
 import { Pager } from "@/components/Pager"
 import { SearchBox } from "@/components/SearchBox"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { SeatBadge } from "@/courses/SeatBadge"
+import { LineName } from "@/courses/LineName"
+import { lineOf } from "@/courses/lines"
 import type { CatalogCourse, Page, Topic } from "@/courses/types"
 import { message } from "@/i18n/messages"
-import { formatDateRange, formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useApiGet, type ApiGetState } from "@/lib/useApiGet"
+import { CourseTicket } from "./CourseTicket"
+import { LinesArt } from "./LinesArt"
 import { catalogApiPath, readCatalogQuery, toSearchParams, type CatalogQuery } from "./query"
 
 /** SCR03: published courses, searchable by title or instructor, filtered by topic, 12 per page. */
@@ -22,6 +22,8 @@ export function CatalogPage() {
 	const courses = useApiGet<Page<CatalogCourse>>(catalogApiPath(query))
 	const topics = useApiGet<Topic[]>("/api/topics")
 
+	const selected = topics.data?.find((topic) => topic.id === query.topicId)
+
 	/** Any filter change goes back to page 1. Typing replaces the history entry; other changes add one. */
 	function change(next: Partial<CatalogQuery>, replace = false) {
 		setParams(toSearchParams({ ...query, page: 1, ...next }), { replace })
@@ -29,33 +31,45 @@ export function CatalogPage() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div>
-				<h1 className="font-heading text-2xl font-semibold">Course catalog</h1>
-				<p className="text-muted-foreground">
-					{courses.data
-						? `${courses.data.page.totalElements} courses open for enrollment`
-						: !courses.error && "Loading courses..."}
-				</p>
-			</div>
-
-			<div className="flex flex-col gap-3">
-				<SearchBox
-					value={query.q}
-					onSearch={(q) => change({ q }, true)}
-					placeholder="Search by title or instructor"
+			<section className="relative overflow-hidden rounded-2xl border border-brand bg-accent">
+				<LinesArt
+					selected={selected ? lineOf(selected.name) : null}
+					className="absolute inset-y-0 right-0 hidden h-full w-1/2 lg:block"
 				/>
-				<TopicFilter
-					topics={topics.data ?? []}
-					selected={query.topicId}
-					onSelect={(topicId) => change({ topicId })}
-				/>
-			</div>
+				<div className="relative flex flex-col gap-5 p-5 md:p-8 lg:max-w-[60%]">
+					<div>
+						<h1 className="font-heading text-4xl font-bold tracking-tight md:text-5xl">Where to next?</h1>
+						<p className="mt-2">
+							{courses.data
+								? courseCount(courses.data.page.totalElements, selected?.name)
+								: !courses.error && "Loading courses..."}
+						</p>
+					</div>
+					<SearchBox
+						value={query.q}
+						onSearch={(q) => change({ q }, true)}
+						placeholder="Search by title or instructor"
+						className="[&_input]:h-11"
+					/>
+					<TopicFilter
+						topics={topics.data ?? []}
+						selected={query.topicId}
+						onSelect={(topicId) => change({ topicId })}
+					/>
+				</div>
+			</section>
 
 			<Results courses={courses} onPage={(page) => change({ page })} />
 		</div>
 	)
 }
 
+function courseCount(count: number, topicName: string | undefined): string {
+	const courses = count === 1 ? "1 course" : `${count} courses`
+	return `${courses} open for enrollment${topicName ? ` on the ${topicName} line` : ""}`
+}
+
+/** Each topic is a line of the map; choosing one keeps only its stations. */
 function TopicFilter({
 	topics,
 	selected,
@@ -71,13 +85,12 @@ function TopicFilter({
 			{choices.map(({ id, name }) => (
 				<Button
 					key={id ?? "all"}
-					size="sm"
 					variant={selected === id ? "default" : "outline"}
 					aria-pressed={selected === id}
-					className={cn("rounded-full", selected !== id && "bg-card")}
+					className={cn("rounded-full px-3.5 font-semibold", selected !== id && "bg-card")}
 					onClick={() => onSelect(id)}
 				>
-					{name}
+					{id === null ? name : <LineName topicName={name} />}
 				</Button>
 			))}
 		</div>
@@ -93,7 +106,7 @@ function Results({ courses, onPage }: { courses: ApiGetState<Page<CatalogCourse>
 		return (
 			<CardGrid>
 				{Array.from({ length: 6 }, (_, i) => (
-					<Skeleton key={i} className="h-44 rounded-xl" />
+					<Skeleton key={i} className="h-60 rounded-2xl" />
 				))}
 			</CardGrid>
 		)
@@ -109,7 +122,7 @@ function Results({ courses, onPage }: { courses: ApiGetState<Page<CatalogCourse>
 		<div className={cn("flex flex-col gap-6 transition-opacity", loading && "opacity-60")} aria-busy={loading}>
 			<CardGrid>
 				{data.content.map((course) => (
-					<CourseCard key={course.id} course={course} />
+					<CourseTicket key={course.id} course={course} />
 				))}
 			</CardGrid>
 			<Pager number={data.page.number} totalPages={data.page.totalPages} onPage={onPage} />
@@ -118,33 +131,5 @@ function Results({ courses, onPage }: { courses: ApiGetState<Page<CatalogCourse>
 }
 
 function CardGrid({ children }: { children: ReactNode }) {
-	return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
-}
-
-function CourseCard({ course }: { course: CatalogCourse }) {
-	const { search } = useLocation()
-	return (
-		<Link
-			to={`/courses/${course.id}`}
-			state={{ from: search }} // the detail's "back" link returns to these filters
-			className="group flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground transition hover:border-primary/40 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-		>
-			<Badge variant="secondary">{course.topicName}</Badge>
-			<h2 className="font-heading text-lg leading-snug font-semibold group-hover:text-primary">{course.title}</h2>
-			<div className="flex flex-col gap-1 text-sm text-muted-foreground">
-				<span className="flex items-center gap-2">
-					<UserRound className="size-4" />
-					{course.instructor}
-				</span>
-				<span className="flex items-center gap-2">
-					<CalendarDays className="size-4" />
-					{formatDateRange(course.startsOn, course.endsOn)}
-				</span>
-			</div>
-			<div className="mt-auto flex items-center justify-between gap-2 pt-2">
-				<span className="font-semibold">{formatPrice(course.price)}</span>
-				<SeatBadge seatsLeft={course.seatsLeft} />
-			</div>
-		</Link>
-	)
+	return <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
 }

@@ -5,6 +5,7 @@ import { useAuth } from "@/auth/auth-context"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EnrollmentStatusBadge } from "@/enrollments/EnrollmentStatusBadge"
+import { JourneyLine } from "@/enrollments/JourneyLine"
 import type { MyEnrollment } from "@/enrollments/types"
 import { usePollWhile } from "@/enrollments/usePollWhile"
 import { message } from "@/i18n/messages"
@@ -12,9 +13,9 @@ import { ApiError } from "@/lib/api"
 import { useApiGet } from "@/lib/useApiGet"
 
 /**
- * SCR04's enrollment block: the Enroll button, replaced by the status of the student's latest enrollment in this
+ * SCR04's enrollment block: the Enroll button, replaced by the journey of the student's latest enrollment in this
  * course once there is one. The backend answers the click with 202 and a PENDING enrollment; the saga decides later,
- * so the block asks again every 2 seconds until it is CONFIRMED or CANCELLED.
+ * so the block asks again every second until it is CONFIRMED or CANCELLED.
  *
  * A cancelled enrollment shows its reason and lets the student try again.
  *
@@ -60,9 +61,9 @@ export function EnrollPanel({
 	}
 	if (latest === undefined || latest.status === "CANCELLED") {
 		return (
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-4">
 				{latest && <Status enrollment={latest} />}
-				<Button size="lg" disabled={full || sending || mine.loading} onClick={enroll}>
+				<Button className="h-11 text-base" disabled={full || sending || mine.loading} onClick={enroll}>
 					{full ? "Full" : sending ? "Enrolling..." : latest ? "Enroll again" : "Enroll"}
 				</Button>
 			</div>
@@ -73,8 +74,12 @@ export function EnrollPanel({
 
 function Status({ enrollment }: { enrollment: MyEnrollment }) {
 	return (
-		<div className="flex flex-col items-start gap-2 rounded-lg border bg-muted/40 p-3 text-sm">
-			<EnrollmentStatusBadge status={enrollment.status} />
+		<div className="flex flex-col items-start gap-3 text-sm">
+			<div className="flex w-full flex-wrap items-center justify-between gap-2">
+				<h2 className="font-heading text-lg font-bold">Your journey</h2>
+				<EnrollmentStatusBadge status={enrollment.status} />
+			</div>
+			<JourneyLine enrollment={enrollment} className="-mx-3 my-1 self-stretch" />
 			{enrollment.status === "PENDING" && (
 				<p className="text-muted-foreground">{message("my-enrollments.info.processing")}</p>
 			)}

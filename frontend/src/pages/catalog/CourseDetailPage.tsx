@@ -1,8 +1,7 @@
-import { ArrowLeft, CalendarDays, Clock, UserRound } from "lucide-react"
+import { ArrowLeft, CalendarCheck, CalendarDays, Clock, UserRound } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link, useLocation, useParams } from "react-router"
 import { LoadError } from "@/components/LoadError"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SeatBadge } from "@/courses/SeatBadge"
@@ -10,6 +9,7 @@ import type { CourseDetail } from "@/courses/types"
 import { formatDate, formatPrice, weeksBetween } from "@/lib/format"
 import { useApiGet } from "@/lib/useApiGet"
 import { EnrollPanel } from "./EnrollPanel"
+import { StationSign } from "./StationSign"
 
 /** SCR04: one published course. A draft or unknown id answers 404 (the backend's "not found" message). */
 export function CourseDetailPage() {
@@ -37,38 +37,39 @@ export function CourseDetailPage() {
 		return (
 			<div className="flex flex-col gap-4">
 				{back}
-				<Skeleton className="h-72 rounded-xl" />
+				<Skeleton className="h-72 rounded-2xl" />
 			</div>
 		)
 	}
 	const c = course.data
 	return (
-		<div className="flex flex-col gap-4">
+		<div className="flex flex-col gap-6">
 			{back}
-			<div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-				<article className="flex flex-col gap-4 rounded-xl border bg-card p-6 text-card-foreground">
-					<Badge variant="secondary">{c.topicName}</Badge>
-					<h1 className="font-heading text-3xl font-semibold">{c.title}</h1>
-					<p className="flex items-center gap-2 text-muted-foreground">
-						<UserRound className="size-4" />
-						{c.instructor}
-					</p>
-					<p className="leading-relaxed whitespace-pre-line">{c.description}</p>
-				</article>
-
-				<aside className="flex flex-col gap-4 self-start rounded-xl border bg-card p-6 text-card-foreground">
-					<p className="font-heading text-2xl font-semibold">{formatPrice(c.price)}</p>
-					<dl className="flex flex-col gap-3 text-sm">
-						<Fact icon={<CalendarDays />} term="Starts">
-							{formatDate(c.startsOn)}
-						</Fact>
-						<Fact icon={<CalendarDays />} term="Ends">
-							{formatDate(c.endsOn)}
+			<StationSign course={c} from={from} />
+			<div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+				<article className="flex flex-col gap-6 rounded-2xl border bg-card p-6 text-card-foreground md:p-8">
+					<p className="text-lg leading-relaxed whitespace-pre-line">{c.description}</p>
+					<dl className="mt-auto grid gap-5 border-t-2 border-dashed pt-6 sm:grid-cols-2">
+						<Fact icon={<UserRound />} term="Instructor">
+							{c.instructor}
 						</Fact>
 						<Fact icon={<Clock />} term="Duration">
 							{weeksBetween(c.startsOn, c.endsOn)} weeks
 						</Fact>
+						<Fact icon={<CalendarDays />} term="Starts">
+							{formatDate(c.startsOn)}
+						</Fact>
+						<Fact icon={<CalendarCheck />} term="Ends">
+							{formatDate(c.endsOn)}
+						</Fact>
 					</dl>
+				</article>
+
+				<aside className="flex flex-col gap-5 self-start rounded-2xl border bg-card p-6 text-card-foreground">
+					<div className="flex items-center justify-between gap-3">
+						<p className="font-heading text-3xl font-bold">{formatPrice(c.price)}</p>
+						<SeatBadge seatsLeft={c.seatsLeft} />
+					</div>
 					<Seats seatsLeft={c.seatsLeft} totalSeats={c.totalSeats} />
 					<EnrollPanel
 						key={c.id}
@@ -85,20 +86,23 @@ export function CourseDetailPage() {
 
 function Fact({ icon, term, children }: { icon: ReactNode; term: string; children: ReactNode }) {
 	return (
-		<div className="flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
-			{icon}
-			<dt className="text-muted-foreground">{term}</dt>
-			<dd className="ml-auto font-medium">{children}</dd>
+		<div className="flex items-center gap-3">
+			<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-primary [&_svg]:size-5">
+				{icon}
+			</span>
+			<div>
+				<dt className="text-sm text-muted-foreground">{term}</dt>
+				<dd className="font-semibold">{children}</dd>
+			</div>
 		</div>
 	)
 }
 
-/** Seats taken as a bar, with the same text badge as the catalog card. */
+/** Seats taken, as text and as a bar. */
 function Seats({ seatsLeft, totalSeats }: { seatsLeft: number; totalSeats: number }) {
 	const taken = totalSeats - seatsLeft
 	return (
 		<div className="flex flex-col gap-2">
-			<SeatBadge seatsLeft={seatsLeft} />
 			<span className="text-sm text-muted-foreground">
 				{taken} of {totalSeats} seats taken
 			</span>
