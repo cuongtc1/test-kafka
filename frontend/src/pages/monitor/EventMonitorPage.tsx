@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader"
 import { ConsumerLagCard } from "./ConsumerLagCard"
 import { DeadLettersCard } from "./DeadLettersCard"
 import { FailureRateCard } from "./FailureRateCard"
@@ -10,8 +11,8 @@ import { LiveEventsCard } from "./LiveEventsCard"
 export function EventMonitorPage() {
 	return (
 		<div className="flex flex-col gap-6">
-			<h1 className="font-heading text-2xl font-semibold">Kafka monitor</h1>
-			<div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
+			<PageHeader title="Kafka monitor" />
+			<div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
 				<LiveEventsCard />
 				<FailureRateCard />
 			</div>

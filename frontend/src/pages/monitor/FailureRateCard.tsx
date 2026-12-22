@@ -5,7 +5,7 @@ import { Field } from "@/components/FormField"
 import { fieldAria } from "@/components/fieldAria"
 import { LoadError } from "@/components/LoadError"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Panel } from "@/components/Panel"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { message } from "@/i18n/messages"
@@ -20,24 +20,18 @@ const PATH = "/api/admin/payments/failure-rate"
 export function FailureRateCard() {
 	const current = useApiGet<FailureRate>(PATH)
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Payment failure rate</CardTitle>
-				<CardDescription>
-					Share of simulated payments that fail. A failed payment releases the seat and cancels the
-					enrollment.
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				{current.data ? (
-					<RateForm key={current.data.updatedAt} rate={current.data.failureRate} onSaved={current.reload} />
-				) : current.error ? (
-					<LoadError error={current.error} onRetry={current.reload} />
-				) : (
-					<Skeleton className="h-16" />
-				)}
-			</CardContent>
-		</Card>
+		<Panel
+			title="Payment failure rate"
+			description="Share of simulated payments that fail. A failed payment releases the seat and cancels the enrollment."
+		>
+			{current.data ? (
+				<RateForm key={current.data.updatedAt} rate={current.data.failureRate} onSaved={current.reload} />
+			) : current.error ? (
+				<LoadError error={current.error} onRetry={current.reload} />
+			) : (
+				<Skeleton className="h-16" />
+			)}
+		</Panel>
 	)
 }
 
@@ -68,21 +62,31 @@ function RateForm({ rate, onSaved }: { rate: number; onSaved: () => void }) {
 	}
 
 	return (
-		<form onSubmit={save} className="flex items-end gap-2" noValidate>
-			<div className="w-32">
-				<Field id="failure-rate" label="Failure rate (%)" error={error}>
+		<form onSubmit={save} className="flex flex-col gap-4" noValidate>
+			<input
+				type="range"
+				min={0}
+				max={100}
+				aria-label="Failure rate"
+				className="h-6 w-full cursor-pointer accent-primary"
+				value={rateFromPercent(percent) === null ? percentFromRate(rate) : percent}
+				onChange={(event) => setPercent(event.target.value)}
+			/>
+			<Field id="failure-rate" label="Failure rate (%)" error={error}>
+				<div className="flex gap-2">
 					<Input
 						id="failure-rate"
 						inputMode="numeric"
+						className="h-10 px-3"
 						value={percent}
 						onChange={(event) => setPercent(event.target.value)}
 						{...fieldAria("failure-rate", error)}
 					/>
-				</Field>
-			</div>
-			<Button type="submit" disabled={saving} className={error ? "mb-7" : undefined}>
-				Save
-			</Button>
+					<Button type="submit" className="h-10 px-5" disabled={saving}>
+						Save
+					</Button>
+				</div>
+			</Field>
 		</form>
 	)
 }

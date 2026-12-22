@@ -5,7 +5,7 @@ import { useAuth } from "@/auth/auth-context"
 import { LoadError } from "@/components/LoadError"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Panel } from "@/components/Panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { message } from "@/i18n/messages"
 import { ApiError } from "@/lib/api"
@@ -37,43 +37,37 @@ export function DeadLettersCard() {
 	}
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Dead letters</CardTitle>
-				<CardDescription>
-					Messages that still failed after 3 attempts, or could not even be read, moved to the DLT of their
-					topic.
-				</CardDescription>
-				<CardAction>
-					<Button variant="outline" size="sm" onClick={list.reload} disabled={list.loading}>
-						<RotateCw data-icon="inline-start" />
-						Refresh
-					</Button>
-				</CardAction>
-			</CardHeader>
-			<CardContent>
-				{list.data === undefined ? (
-					list.error ? (
-						<LoadError error={list.error} onRetry={list.reload} />
-					) : (
-						<Skeleton className="h-24" />
-					)
-				) : list.data.length === 0 ? (
-					<p className="text-sm text-muted-foreground">{message("event-monitor.info.noDeadLetters")}</p>
+		<Panel
+			title="Dead letters"
+			description="Messages that still failed after 3 attempts, or could not even be read, moved to the DLT of their topic."
+			action={
+				<Button variant="outline" size="sm" onClick={list.reload} disabled={list.loading}>
+					<RotateCw data-icon="inline-start" />
+					Refresh
+				</Button>
+			}
+		>
+			{list.data === undefined ? (
+				list.error ? (
+					<LoadError error={list.error} onRetry={list.reload} />
 				) : (
-					<ul className="flex flex-col gap-3">
-						{list.data.map((dead) => (
-							<DeadLetterItem
-								key={recordId(dead)}
-								dead={dead}
-								busy={replaying === recordId(dead)}
-								onReplay={() => replay(dead)}
-							/>
-						))}
-					</ul>
-				)}
-			</CardContent>
-		</Card>
+					<Skeleton className="h-24" />
+				)
+			) : list.data.length === 0 ? (
+				<p className="text-sm text-muted-foreground">{message("event-monitor.info.noDeadLetters")}</p>
+			) : (
+				<ul className="flex flex-col gap-3">
+					{list.data.map((dead) => (
+						<DeadLetterItem
+							key={recordId(dead)}
+							dead={dead}
+							busy={replaying === recordId(dead)}
+							onReplay={() => replay(dead)}
+						/>
+					))}
+				</ul>
+			)}
+		</Panel>
 	)
 }
 
@@ -99,10 +93,10 @@ function DeadLetterItem({ dead, busy, onReplay }: { dead: DeadLetter; busy: bool
 					)}
 				</span>
 			</div>
-			{dead.exceptionMessage && <p className="text-destructive">{dead.exceptionMessage}</p>}
+			{dead.exceptionMessage && <p className="wrap-anywhere text-destructive">{dead.exceptionMessage}</p>}
 			<details>
 				<summary className="cursor-pointer text-xs text-muted-foreground">Value</summary>
-				<pre className="mt-1 overflow-x-auto rounded bg-muted/50 p-2 font-mono text-xs whitespace-pre-wrap">
+				<pre className="mt-1 overflow-x-auto rounded bg-muted/50 p-2 font-mono text-xs wrap-anywhere whitespace-pre-wrap">
 					{prettyValue(dead.value)}
 				</pre>
 			</details>

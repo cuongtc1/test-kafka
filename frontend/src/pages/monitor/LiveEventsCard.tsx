@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Panel } from "@/components/Panel"
 import { message } from "@/i18n/messages"
 import { formatInstantTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -12,7 +12,7 @@ const STATUS = {
 	connecting: { label: "Connecting", className: "bg-muted text-muted-foreground" },
 	live: { label: "Live", className: "bg-success text-success-foreground" },
 	reconnecting: { label: "Reconnecting", className: "bg-warning text-warning-foreground" },
-	denied: { label: "Not allowed", className: "bg-destructive/10 text-destructive" },
+	denied: { label: "Not allowed", className: "bg-destructive text-destructive-foreground" },
 } satisfies Record<StreamStatus, unknown>
 
 /** Every record written to any topic, newest first, as it happens. Click one to see its value. */
@@ -21,21 +21,26 @@ export function LiveEventsCard() {
 	const [open, setOpen] = useState<string | null>(null)
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Live events</CardTitle>
-				<CardDescription>
-					The last 200 records of every topic, pushed by the server (Server-Sent Events).
-				</CardDescription>
-				<CardAction>
-					<Badge className={STATUS[status].className}>{STATUS[status].label}</Badge>
-				</CardAction>
-			</CardHeader>
-			<CardContent>
-				{events.length === 0 ? (
-					<p className="text-sm text-muted-foreground">{message("event-monitor.info.noEvents")}</p>
-				) : (
-					<ul className="flex max-h-[28rem] flex-col overflow-y-auto rounded-lg border">
+		<Panel
+			board
+			title="Live events"
+			description="The last 200 records of every topic, pushed by the server (Server-Sent Events)."
+			action={<Badge className={STATUS[status].className}>{STATUS[status].label}</Badge>}
+		>
+			{events.length === 0 ? (
+				<p className="text-sm">{message("event-monitor.info.noEvents")}</p>
+			) : (
+				<div>
+					<div
+						className={cn(COLUMNS, "hidden border-b border-primary-foreground/25 text-xs md:grid")}
+						aria-hidden
+					>
+						<span>Time</span>
+						<span>Event</span>
+						<span>Topic</span>
+						<span>Partition</span>
+					</div>
+					<ul className="flex max-h-[28rem] flex-col overflow-y-auto">
 						{events.map((event) => {
 							const id = recordId(event)
 							return (
@@ -48,44 +53,46 @@ export function LiveEventsCard() {
 							)
 						})}
 					</ul>
-				)}
-			</CardContent>
-		</Card>
+				</div>
+			)}
+		</Panel>
 	)
 }
 
+/** Shared by the header and the rows. On a phone: time and event, then topic and partition below. */
+const COLUMNS = "grid grid-cols-[5rem_1fr] gap-x-3 gap-y-0.5 px-2 py-2 md:grid-cols-[5rem_1fr_9rem_6rem]"
+
 function EventRow({ event, open, onToggle }: { event: MonitoredEvent; open: boolean; onToggle: () => void }) {
 	return (
-		<li className="border-b last:border-b-0">
+		<li className="animate-in border-b border-primary-foreground/15 duration-500 fade-in slide-in-from-top-2 last:border-b-0 motion-reduce:animate-none">
 			<button
 				type="button"
 				onClick={onToggle}
 				aria-expanded={open}
-				className="grid w-full grid-cols-[5rem_9rem_6rem_1fr] items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent"
+				className={cn(
+					COLUMNS,
+					"w-full items-baseline rounded-lg text-left text-sm outline-none hover:bg-primary-foreground/10 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset",
+				)}
 			>
-				<span className="font-mono text-xs text-muted-foreground">{formatInstantTime(event.timestamp)}</span>
-				<span>
-					<Badge
-						className={cn(
-							event.deadLetter
-								? "bg-destructive/10 text-destructive"
-								: "bg-secondary text-secondary-foreground",
-						)}
-					>
-						{topicLabel(event.topic)}
-					</Badge>
-				</span>
-				<span className="font-mono text-xs text-muted-foreground">
-					p{event.partition} #{event.offset}
-				</span>
-				<span className={cn("truncate font-medium", event.type === null && "text-destructive")}>
+				<span className="font-mono text-xs">{formatInstantTime(event.timestamp)}</span>
+				<span className="truncate font-heading text-base font-bold text-brand">
 					{event.type ?? "Unreadable value"}
+				</span>
+				<span className="max-md:col-start-2">
+					{event.deadLetter ? (
+						<Badge className="bg-destructive text-destructive-foreground">{topicLabel(event.topic)}</Badge>
+					) : (
+						topicLabel(event.topic)
+					)}
+				</span>
+				<span className="font-mono text-xs max-md:col-start-2">
+					p{event.partition} #{event.offset}
 				</span>
 			</button>
 			{open && (
-				<div className="flex flex-col gap-1 bg-muted/50 px-3 py-2 text-xs">
+				<div className="mb-2 flex flex-col gap-1 rounded-lg bg-card px-3 py-2 text-xs text-card-foreground">
 					<span className="text-muted-foreground">
-						key <span className="font-mono">{event.key ?? "(none)"}</span>
+						key <span className="font-mono break-all">{event.key ?? "(none)"}</span>
 					</span>
 					<pre className="overflow-x-auto font-mono whitespace-pre-wrap">{prettyValue(event.value)}</pre>
 				</div>
