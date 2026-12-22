@@ -4,9 +4,8 @@ import { toast } from "sonner"
 import { useAuth } from "@/auth/auth-context"
 import type { LoginResponse } from "@/auth/session"
 import { FormField } from "@/components/FormField"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { ApiError, fieldMessages } from "@/lib/api"
+import { AuthForm } from "./AuthForm"
 import { validateLogin, type FieldMessages } from "./validation"
 
 /** SCR01. On success the session is stored and the PublicOnly guard moves on to the requested page, or home. */
@@ -43,48 +42,45 @@ export function LoginPage() {
 	}
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle className="text-xl">Log in</CardTitle>
-				<CardDescription>Welcome back. Log in to see your courses.</CardDescription>
-			</CardHeader>
-			<form onSubmit={submit} noValidate>
-				<CardContent className="flex flex-col gap-4">
-					<FormField
-						id="email"
-						label="Email"
-						type="email"
-						autoComplete="username"
-						value={email}
-						onChange={(event) => setEmail(event.target.value)}
-						error={errors.email}
-						autoFocus={email === ""}
-					/>
-					<FormField
-						id="password"
-						label="Password"
-						type="password"
-						autoComplete="current-password"
-						value={password}
-						onChange={(event) => setPassword(event.target.value)}
-						error={errors.password}
-						autoFocus={email !== ""}
-					/>
-				</CardContent>
-				<CardFooter className="mt-6 flex flex-col gap-3">
-					<Button type="submit" className="w-full" disabled={submitting}>
-						{submitting ? "Logging in..." : "Log in"}
-					</Button>
-					<p className="text-sm text-muted-foreground">
+		<AuthForm
+			title="Log in"
+			description="Welcome back. Log in to see your courses."
+			submitLabel={submitting ? "Logging in..." : "Log in"}
+			submitting={submitting}
+			onSubmit={submit}
+			footer={
+				<>
+					<p>
 						New here?{" "}
 						<Link to="/register" className="font-medium text-primary hover:underline">
 							Create an account
 						</Link>
 					</p>
 					{import.meta.env.DEV && <DemoAccounts />}
-				</CardFooter>
-			</form>
-		</Card>
+				</>
+			}
+		>
+			<FormField
+				id="email"
+				label="Email"
+				type="email"
+				autoComplete="username"
+				value={email}
+				onChange={(event) => setEmail(event.target.value)}
+				error={errors.email}
+				autoFocus={email === ""}
+			/>
+			<FormField
+				id="password"
+				label="Password"
+				type="password"
+				autoComplete="current-password"
+				value={password}
+				onChange={(event) => setPassword(event.target.value)}
+				error={errors.password}
+				autoFocus={email !== ""}
+			/>
+		</AuthForm>
 	)
 }
 
