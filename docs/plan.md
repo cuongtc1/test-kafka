@@ -277,10 +277,13 @@ Database access uses **Spring Data JPA with Hibernate** (Spring Boot's default J
       course topic is a line with its own color, every enrollment a journey whose stations are the saga steps.
       Signage yellow and aubergine replace white and indigo; still a light theme (Rule 8), no behavior or API change.
       Split in three (each its own branch, merged in order):
-  - [ ] **7.3a** Foundation, login and sign-up: new palette in `docs/rules/ui-theme.md` and `index.css` with measured
+  - [x] **7.3a** Foundation, login and sign-up: new palette in `docs/rules/ui-theme.md` and `index.css` with measured
         contrasts, one color token per topic line, a signage typeface for headings, header and sidebar; login and
         sign-up get a full-height yellow panel with a drawn transit map and a train running along it
         (still when the system asks for reduced motion)
+        ✅ 2026-12-22: line colors chosen by calculation (blue, teal, magenta, orange stay apart for color-blind readers);
+        Barlow for headings; the map is plain SVG and the train a moving dash of the enrollment line, no animation library.
+        Below 1024 px the login panel is a band above the form; below 768 px the menu runs across the top.
   - [ ] **7.3b** Student screens (SCR03 to SCR06): course cards in the color of their line, course detail, and the
         enrollment shown as a journey (requested, seat, payment, enrolled) that advances while the saga runs
   - [ ] **7.3c** Admin screens (SCR07 to SCR10): dashboard cards and chart, tables, the SCR09 timeline as stations of
