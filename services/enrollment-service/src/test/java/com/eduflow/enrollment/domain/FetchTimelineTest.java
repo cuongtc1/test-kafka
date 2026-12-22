@@ -44,6 +44,20 @@ class FetchTimelineTest {
 	}
 
 	@Test
+	void aStudentsListComesWithEveryTimelineInOneSelect() {
+		UUID student = UUID.randomUUID();
+		withTwoEvents(UUID.randomUUID(), student);
+		withTwoEvents(UUID.randomUUID(), student);
+
+		// Read outside a transaction: a timeline left LAZY would throw here instead of quietly sending one more SELECT
+		// per enrollment (N+1)
+		List<Enrollment> detached = enrollments.findWithEventsByStudentIdOrderByCreatedAtDesc(student);
+
+		assertThat(detached).hasSize(2)
+				.allSatisfy(enrollment -> assertThat(enrollment.getEvents()).hasSize(2));
+	}
+
+	@Test
 	void joinFetchDoesTheSameInJpql() {
 		UUID id = withTwoEvents();
 
@@ -80,7 +94,11 @@ class FetchTimelineTest {
 	}
 
 	private UUID withTwoEvents(UUID courseId) {
-		Enrollment enrollment = enrollments.saveAndFlush(Enrollment.request(courseId, UUID.randomUUID()));
+		return withTwoEvents(courseId, UUID.randomUUID());
+	}
+
+	private UUID withTwoEvents(UUID courseId, UUID studentId) {
+		Enrollment enrollment = enrollments.saveAndFlush(Enrollment.request(courseId, studentId));
 		return transaction.execute(status -> {
 			Enrollment managed = enrollments.findById(enrollment.getId()).orElseThrow();
 			managed.record(EventEnvelope

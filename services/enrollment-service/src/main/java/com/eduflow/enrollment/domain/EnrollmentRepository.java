@@ -34,9 +34,15 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, UUID>, J
 	boolean existsByStudentIdAndCourseIdAndStatusIn(UUID studentId, UUID courseId,
 			Collection<EnrollmentStatus> statuses);
 
-	/** A student's enrollments, newest first: served by the index {@code ix_enrollment_student}. */
-	List<Enrollment> findByStudentIdOrderByCreatedAtDesc(UUID studentId);
+	/**
+	 * A student's enrollments with their timelines, newest first: served by the index {@code ix_enrollment_student}.
+	 * The entity graph avoids the N+1 problem: without it, reading {@code getEvents()} of each enrollment would send
+	 * one more SELECT per enrollment, every second while a page polls.
+	 */
+	@EntityGraph(attributePaths = "events")
+	List<Enrollment> findWithEventsByStudentIdOrderByCreatedAtDesc(UUID studentId);
 
 	/** A student's enrollments in one course, newest first (a cancelled one may be followed by a new request). */
-	List<Enrollment> findByStudentIdAndCourseIdOrderByCreatedAtDesc(UUID studentId, UUID courseId);
+	@EntityGraph(attributePaths = "events")
+	List<Enrollment> findWithEventsByStudentIdAndCourseIdOrderByCreatedAtDesc(UUID studentId, UUID courseId);
 }

@@ -6,10 +6,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.eduflow.common.security.EduflowSecurityProperties;
+import com.eduflow.contracts.EventEnvelope;
+import com.eduflow.contracts.event.EnrollmentRequested;
+import com.eduflow.contracts.event.PaymentCompleted;
 import com.eduflow.enrollment.IntegrationTest;
 import com.eduflow.enrollment.TestTokens;
 import com.eduflow.enrollment.domain.Enrollment;
 import com.eduflow.enrollment.domain.EnrollmentRepository;
+import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
 /** GET /api/enrollments/mine through the real security chain. Each test uses its own student. */
@@ -31,6 +36,9 @@ class MyEnrollmentsApiTest {
 
 	@Autowired
 	private EnrollmentRepository enrollments;
+
+	@Autowired
+	private TransactionTemplate transaction;
 
 	private MockMvc mvc;
 	private TestTokens tokens;
@@ -78,6 +86,27 @@ class MyEnrollmentsApiTest {
 				.andExpect(jsonPath("$[0].status").value("PENDING"))
 				.andExpect(jsonPath("$[1].reason")
 						.value("The card used for the payment has expired. The seat was released."));
+	}
+
+	@Test
+	void eachEnrollmentTellsHowFarItsSagaGot() throws Exception {
+		Enrollment enrollment = enrollments.saveAndFlush(Enrollment.request(UUID.randomUUID(), student));
+		UUID id = enrollment.getId();
+		transaction.executeWithoutResult(status -> {
+			Enrollment managed = enrollments.findById(id).orElseThrow();
+			managed.record(EventEnvelope.of(new EnrollmentRequested(id, managed.getCourseId(), student)));
+			managed.record(EventEnvelope.of(new PaymentCompleted(id, UUID.randomUUID(), BigDecimal.ONE)));
+		});
+		save(Enrollment.request(UUID.randomUUID(), student), null);
+
+		mvc.perform(get("/api/enrollments/mine").header(HttpHeaders.AUTHORIZATION, tokens.student(student)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].steps").isEmpty())
+				.andExpect(jsonPath("$[1].steps.length()").value(2))
+				.andExpect(jsonPath("$[1].steps[0].type").value("ENROLLMENT_REQUESTED"))
+				.andExpect(jsonPath("$[1].steps[1].type").value("PAYMENT_COMPLETED"))
+				.andExpect(jsonPath("$[1].steps[1].occurredAt").isNotEmpty());
 	}
 
 	@Test
