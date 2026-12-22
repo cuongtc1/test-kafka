@@ -1,38 +1,62 @@
-# UI: light color palette
+# UI: the transit map
 
-Requirement: **bright, friendly, suitable for an education product**. No dark background by default
-(the demo on the shadcn repo uses a dark look; this project does not).
+Requirement: **bright, friendly, suitable for an education product**. No dark background by default.
+
+The idea (step 7.3): EduFlow is a transit network. **Every course topic is a line with its own color, and every
+enrollment is a journey** whose stations are the saga steps. The colors come from station signage: yellow and aubergine.
 
 ## Color tokens (shadcn CSS variables in `frontend/src/index.css`)
 
-| shadcn token | Color | Hex | Used for |
+| Token | Color | Hex | Used for |
 |---|---|---|---|
-| `--background` | Off-white blue | `#F8FAFC` | Page background |
-| `--card` / `--popover` | White | `#FFFFFF` | Cards, dialogs |
-| `--foreground` | Dark slate | `#1E293B` | Main text |
-| `--muted-foreground` | Mid slate | `#64748B` | Secondary text |
-| `--primary` | Bright indigo | `#4F46E5` | Primary buttons, links, active menu item |
+| (extra) `--brand` | Signage yellow | `#FFC72C` | Header band, login panel, icon on the active menu item. Text on it: `--brand-foreground` (aubergine) |
+| `--primary` | Aubergine | `#5E1748` | Primary buttons, links, active menu item, the enrollment line |
 | `--primary-foreground` | White | `#FFFFFF` | Text on primary buttons |
-| `--secondary` | Light sky | `#E0F2FE` | Secondary buttons, badge backgrounds |
-| `--muted` | Lightest slate | `#F1F5F9` | Quiet backgrounds (table headers, disabled areas) |
-| `--accent` | Very light indigo | `#E0E7FF` | **Hover / focus background** of menu items, ghost buttons, selects (shadcn uses `accent` for this) |
-| (extra) `--highlight` | Sunny yellow | `#FBBF24` | Highlights: "New", "Almost full" badges (dark `#1E293B` text on it) |
-| `--destructive` | Rose red | `#E11D48` | Delete, errors, `CANCELLED` status |
-| (extra) `--success` | Green | `#047857` | `CONFIRMED` status, success toasts |
-| (extra) `--warning` | Orange | `#B45309` | `PENDING` status |
-| `--border` / `--input` | Very light slate | `#E2E8F0` | Borders |
-| `--ring` | Soft indigo | `#A5B4FC` | Focus ring |
-| `--sidebar` | Very light indigo | `#EEF2FF` | Sidebar background |
+| `--background` | White with a hint of aubergine | `#FAF7FA` | Page background |
+| `--card` / `--popover` / `--sidebar` | White | `#FFFFFF` | Cards, dialogs, sidebar |
+| `--foreground` | Aubergine ink | `#2B1427` | Main text |
+| `--muted-foreground` | Soft aubergine grey | `#6F5C6A` | Secondary text |
+| `--secondary` | Pale aubergine | `#F3E3EE` | Secondary buttons, badge backgrounds |
+| `--muted` | Palest aubergine | `#F3EEF2` | Quiet backgrounds (table headers, disabled areas) |
+| `--accent` | Pale yellow | `#FFF0C2` | **Hover / focus background** of menu items, ghost buttons, selects (shadcn uses `accent` for this) |
+| (extra) `--highlight` | Signage yellow | `#FFC72C` | "New", "Almost full" badges |
+| `--destructive` | Signal red | `#C62A1E` | Delete, errors, `CANCELLED` status |
+| (extra) `--success` | Green | `#0A7650` | `CONFIRMED` status, success toasts |
+| (extra) `--warning` | Burnt orange | `#A8500A` | `PENDING` status |
+| `--border` / `--input` | Light aubergine grey | `#E5DBE2` | Borders |
+| `--ring` | Mid aubergine | `#A9568F` | Focus ring |
 
-shadcn declares colors with `oklch(...)`. When installing, convert the hex values above to oklch, keeping the same hue.
+### Lines
+
+| Token | Topic | Hex |
+|---|---|---|
+| `--line-programming` | Programming | `#1D4ED8` |
+| `--line-data` | Data | `#0C9A8D` |
+| `--line-design` | Design | `#B5179E` |
+| `--line-business` | Business | `#EB681D` |
+| `--line-other` | Any other topic | `#6B7280` |
+
+`src/courses/lines.ts` maps a topic name to its line. The four colors were chosen by calculation: they stay apart for
+readers with red-green color blindness (ΔE ≥ 9.7 between any two, target 8) and reach ≥ 3:1 on white.
+
+shadcn declares colors with `oklch(...)`; the hex value is in the comment next to each one.
+
+## Type
+
+- Headings: **Barlow** (`font-heading`, weights 600 and 700), drawn after highway and transit signs.
+- Everything else: **Geist** (`font-sans`).
 
 ## Rules
 
 - Normal text on a colored background must reach a contrast of **≥ 4.5:1** (WCAG AA). The palette above was measured:
-  white on primary 6.3, on destructive 4.7, on success 5.5, on warning 5.0;
-  dark text on accent 8.8; secondary text on the background 4.55.
+  ink on background 16.0, on yellow 10.9; aubergine on yellow 7.9; white on primary 12.4, on destructive 5.6,
+  on success 5.6, on warning 5.5; secondary text on background 5.8, on muted 5.4, on accent 5.4.
+- **Line colors are for marks only** (lines, stations, stripes), never for text: teal and orange are too light for it.
+  A line always comes with the name of its topic, never the color alone.
+- On yellow, a line needs a white casing around it: teal and orange only reach about 2:1 on it.
 - Enrollment status is always shown with **text or an icon**, never by color alone.
 - Corner radius `--radius: 0.75rem` for a soft, friendly feel.
-- Use tokens only; never write raw color codes in components. Tailwind classes follow the token names: `bg-primary`, `text-muted-foreground`, `bg-success text-success-foreground`, `bg-highlight`...
-- The yellow is `--highlight`, not `--accent`: shadcn paints hovers with `accent`, and yellow hovers everywhere were too loud
-  (decided in step 4.1).
+- Use tokens only; never write raw color codes in components. Tailwind classes follow the token names: `bg-primary`,
+  `text-muted-foreground`, `bg-brand text-brand-foreground`, `stroke-line-data`...
+- Hovers use the pale `--accent`, never the full yellow: loud yellow hovers everywhere were rejected in step 4.1.
+- Decorative motion stops under `prefers-reduced-motion`.
