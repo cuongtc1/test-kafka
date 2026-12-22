@@ -92,7 +92,7 @@ function Sidebar({ session }: { session: Session }) {
 					<NavLink
 						key={to}
 						to={to}
-						end // "/admin" is active on the dashboard only, not on "/admin/courses"
+						end={to === "/admin"} // the dashboard is not active on "/admin/courses", but the catalog is on a course
 						className={cn(
 							"group relative flex flex-1 flex-col items-center gap-1 rounded-lg text-center text-xs font-medium outline-none",
 							"md:flex-none md:flex-row md:gap-2 md:py-1.5 md:text-left md:text-sm",

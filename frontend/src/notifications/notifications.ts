@@ -1,4 +1,5 @@
 import type { Page } from "@/courses/types"
+import { formatInstantDate } from "@/lib/format"
 
 export type NotificationType = "WELCOME" | "ENROLLMENT_CONFIRMED" | "ENROLLMENT_CANCELLED"
 
@@ -44,4 +45,27 @@ export function badgeLabel(count: number | undefined): string | null {
 		return null
 	}
 	return count > 9 ? "9+" : String(count)
+}
+
+export type Day = { label: string; notifications: AppNotification[] }
+
+/** Splits the list (newest first) by day, in the user's timezone: "Today", "Yesterday", then dates. */
+export function byDay(notifications: readonly AppNotification[], now = new Date()): Day[] {
+	const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+	const names = new Map([
+		[formatInstantDate(yesterday.toISOString()), "Yesterday"],
+		[formatInstantDate(now.toISOString()), "Today"],
+	])
+	const days: Day[] = []
+	for (const notification of notifications) {
+		const date = formatInstantDate(notification.createdAt)
+		const label = names.get(date) ?? date
+		const last = days.at(-1)
+		if (last?.label === label) {
+			last.notifications.push(notification)
+		} else {
+			days.push({ label, notifications: [notification] })
+		}
+	}
+	return days
 }
