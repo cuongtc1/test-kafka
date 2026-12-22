@@ -1,8 +1,9 @@
-import { Bell, GraduationCap, LogOut } from "lucide-react"
+import { Bell, LogOut } from "lucide-react"
 import { Link, NavLink, Outlet, useNavigate } from "react-router"
 import { homePath } from "@/auth/access"
 import { useAuth } from "@/auth/auth-context"
 import type { Session } from "@/auth/session"
+import { Logo } from "@/components/Logo"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { badgeLabel } from "@/notifications/notifications"
@@ -20,9 +21,9 @@ export function AppLayout() {
 		<UnreadCountProvider enabled={session.user.role === "STUDENT"}>
 			<div className="flex min-h-svh flex-col">
 				<Header session={session} />
-				<div className="flex flex-1">
+				<div className="flex flex-1 flex-col md:flex-row">
 					<Sidebar session={session} />
-					<main className="flex-1 p-6">
+					<main className="min-w-0 flex-1 p-4 md:p-6">
 						<Outlet />
 					</main>
 				</div>
@@ -30,6 +31,9 @@ export function AppLayout() {
 		</UnreadCountProvider>
 	)
 }
+
+/** Hover of the ghost buttons on the yellow band: the usual grey would look dirty there. */
+const ON_BRAND = "hover:bg-brand-foreground/10 hover:text-brand-foreground"
 
 function Header({ session }: { session: Session }) {
 	const { signOut } = useAuth()
@@ -42,22 +46,17 @@ function Header({ session }: { session: Session }) {
 	}
 
 	return (
-		<header className="flex h-14 items-center gap-3 border-b bg-card px-4">
-			<Link to={homePath(user.role)} className="flex items-center gap-2 font-heading text-lg font-semibold">
-				<span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-					<GraduationCap className="size-5" />
-				</span>
-				EduFlow
+		<header className="flex h-16 items-center gap-3 border-b-4 border-primary bg-brand px-4 text-brand-foreground">
+			<Link to={homePath(user.role)} className="rounded-lg">
+				<Logo />
 			</Link>
 			<div className="ml-auto flex items-center gap-2">
 				<div className="hidden text-right text-sm leading-tight sm:block">
-					<div className="font-medium">{user.fullName}</div>
-					<div className="text-xs text-muted-foreground">
-						{user.role === "ADMIN" ? "Administrator" : "Student"}
-					</div>
+					<div className="font-semibold">{user.fullName}</div>
+					<div className="text-xs">{user.role === "ADMIN" ? "Administrator" : "Student"}</div>
 				</div>
 				{user.role === "STUDENT" && <NotificationBell />}
-				<Button variant="outline" onClick={logOut}>
+				<Button variant="ghost" className={ON_BRAND} onClick={logOut}>
 					<LogOut data-icon="inline-start" />
 					Log out
 				</Button>
@@ -71,7 +70,7 @@ function NotificationBell() {
 	const { count } = useUnreadCount()
 	const label = badgeLabel(count)
 	return (
-		<Button variant="ghost" size="icon" className="relative" asChild>
+		<Button variant="ghost" size="icon" className={cn("relative", ON_BRAND)} asChild>
 			<Link to="/notifications" aria-label={label ? `Notifications, ${count} unread` : "Notifications"}>
 				<Bell />
 				{label && (
@@ -84,26 +83,32 @@ function NotificationBell() {
 	)
 }
 
+/** The menu as a line of stations: down the left side, or across the top on a narrow screen. */
 function Sidebar({ session }: { session: Session }) {
 	return (
-		<aside className="w-56 shrink-0 border-r bg-sidebar p-3 text-sidebar-foreground">
-			<nav className="flex flex-col gap-1">
+		<aside className="shrink-0 border-b bg-sidebar px-2 py-3 text-sidebar-foreground md:w-60 md:border-r md:border-b-0 md:px-4 md:py-6">
+			<nav aria-label="Main menu" className="flex md:flex-col">
 				{MENU[session.user.role].map(({ to, label, icon: Icon }) => (
 					<NavLink
 						key={to}
 						to={to}
 						end // "/admin" is active on the dashboard only, not on "/admin/courses"
-						className={({ isActive }) =>
-							cn(
-								"flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-								isActive
-									? "bg-sidebar-primary text-sidebar-primary-foreground"
-									: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-							)
-						}
+						className={cn(
+							"group relative flex flex-1 flex-col items-center gap-1 rounded-lg text-center text-xs font-medium outline-none",
+							"md:flex-none md:flex-row md:gap-2 md:py-1.5 md:text-left md:text-sm",
+							// The track between the stations; it starts at the first one and ends at the last one
+							"before:absolute before:inset-x-0 before:top-4 before:h-1 before:bg-sidebar-primary",
+							"first:before:left-1/2 last:before:right-1/2",
+							"md:before:inset-x-auto md:before:inset-y-0 md:before:left-4 md:before:h-auto md:before:w-1",
+							"md:first:before:top-1/2 md:first:before:left-4 md:last:before:right-auto md:last:before:bottom-1/2",
+						)}
 					>
-						<Icon className="size-4" />
-						{label}
+						<span className="relative flex size-9 shrink-0 items-center justify-center rounded-full border-4 border-sidebar-primary bg-sidebar text-sidebar-primary transition-colors group-focus-visible:ring-3 group-focus-visible:ring-sidebar-ring group-aria-[current=page]:bg-sidebar-primary group-aria-[current=page]:text-sidebar-primary-foreground">
+							<Icon className="size-4" />
+						</span>
+						<span className="rounded-lg px-1.5 py-1 leading-tight transition-colors group-hover:bg-sidebar-accent group-hover:text-sidebar-accent-foreground group-aria-[current=page]:font-bold md:flex-1 md:px-2.5 md:py-2">
+							{label}
+						</span>
 					</NavLink>
 				))}
 			</nav>

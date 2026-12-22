@@ -31,6 +31,6 @@ The message area is the key prefix in `messages.properties` (see `docs/rules/mes
 ## Common layout
 
 - **Header**: logo, user name, notification bell (students), log-out button.
-- **Sidebar** (light, never a dark background): menu by role.
+- **Sidebar** (light, never a dark background): menu by role. Drawn as a line of stations; on a narrow screen it runs across the top.
 - Action results are shown as **toasts**. The text comes from the `message` field returned by the backend; the frontend does not rewrite it.
 - Colors: `docs/rules/ui-theme.md`.
