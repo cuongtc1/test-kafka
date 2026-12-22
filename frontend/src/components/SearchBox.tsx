@@ -49,7 +49,7 @@ export function SearchBox({
 				aria-label={placeholder}
 				placeholder={placeholder}
 				maxLength={100}
-				className="bg-card pl-9"
+				className="h-10 bg-card pl-9"
 				value={text}
 				onChange={(event) => setText(event.target.value)}
 			/>

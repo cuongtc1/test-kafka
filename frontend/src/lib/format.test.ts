@@ -7,6 +7,9 @@ import {
 	formatInstantTime,
 	formatPrice,
 	weeksBetween,
+	formatStepTime,
+	toIsoDate,
+	toLocalDate,
 } from "./format"
 
 describe("format", () => {
@@ -36,5 +39,16 @@ describe("format", () => {
 		expect(weeksBetween("2027-01-11", "2027-03-01")).toBe(7)
 		expect(weeksBetween("2027-01-11", "2027-01-18")).toBe(1)
 		expect(weeksBetween("2027-01-11", "2027-01-11")).toBe(1)
+	})
+
+	it("turns a day into a Date and back without shifting it", () => {
+		expect(toIsoDate(toLocalDate("2027-01-01"))).toBe("2027-01-01")
+		expect(toIsoDate(new Date(2027, 10, 9, 23, 59))).toBe("2027-11-09")
+	})
+
+	it("adds the date to a saga step only when it happened on another day", () => {
+		const start = new Date(2026, 11, 14, 16, 48, 33).toISOString()
+		expect(formatStepTime(new Date(2026, 11, 14, 16, 48, 35).toISOString(), start)).toBe("16:48:35")
+		expect(formatStepTime(new Date(2026, 11, 15, 14, 40, 6).toISOString(), start)).toBe("15 Dec 2026, 14:40")
 	})
 })

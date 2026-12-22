@@ -2,7 +2,9 @@ import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { useAuth } from "@/auth/auth-context"
 import { fieldAria } from "@/components/fieldAria"
+import { DateField } from "@/components/DateField"
 import { Field, FormField } from "@/components/FormField"
+import { SelectBox } from "@/components/SelectBox"
 import { Button } from "@/components/ui/button"
 import {
 	Dialog,
@@ -13,8 +15,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { LineName } from "@/courses/LineName"
 import type { AdminCourse, Topic } from "@/courses/types"
 import { message } from "@/i18n/messages"
 import { ApiError, fieldMessages, type FieldMessages } from "@/lib/api"
@@ -51,6 +53,10 @@ export function CourseFormDialog({ open, course, topics, onOpenChange, onSaved }
 			onChange: (event: { target: { value: string } }) => set(field, event.target.value),
 			error: errors[field],
 		}
+	}
+
+	function bindDate(field: "startsOn" | "endsOn") {
+		return { ...bind(field), onChange: (value: string) => set(field, value) }
 	}
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
@@ -92,7 +98,7 @@ export function CourseFormDialog({ open, course, topics, onOpenChange, onSaved }
 		<Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
 			<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
 				<DialogHeader>
-					<DialogTitle>{course ? "Edit course" : "New course"}</DialogTitle>
+					<DialogTitle className="text-2xl font-bold">{course ? "Edit course" : "New course"}</DialogTitle>
 					<DialogDescription>
 						{course
 							? course.status === "PUBLISHED"
@@ -101,20 +107,20 @@ export function CourseFormDialog({ open, course, topics, onOpenChange, onSaved }
 							: "The course is saved as a draft. Publish it when it is ready."}
 					</DialogDescription>
 				</DialogHeader>
-				<form onSubmit={submit} noValidate className="flex flex-col gap-4">
+				<form onSubmit={submit} noValidate className="flex flex-col gap-4 [&_input]:h-10 [&_input]:px-3">
 					<Field id="topicId" label="Topic" error={errors.topicId}>
-						<Select value={form.topicId} onValueChange={(value) => set("topicId", value)}>
-							<SelectTrigger id="topicId" className="w-full" {...fieldAria("topicId", errors.topicId)}>
-								<SelectValue placeholder="Choose a topic" />
-							</SelectTrigger>
-							<SelectContent>
-								{topics.map((topic) => (
-									<SelectItem key={topic.id} value={topic.id}>
-										{topic.name}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
+						<SelectBox
+							id="topicId"
+							className="w-full"
+							value={form.topicId}
+							choices={topics.map(({ id, name }) => ({
+								value: id,
+								label: <LineName topicName={name} className="font-normal" />,
+							}))}
+							onChange={(value) => set("topicId", value)}
+							placeholder="Choose a topic"
+							{...fieldAria("topicId", errors.topicId)}
+						/>
 					</Field>
 					<FormField label="Title" maxLength={LIMITS.title} autoFocus {...bind("title")} />
 					<FormField label="Instructor" maxLength={LIMITS.instructor} {...bind("instructor")} />
@@ -131,8 +137,8 @@ export function CourseFormDialog({ open, course, topics, onOpenChange, onSaved }
 					<div className="grid gap-4 sm:grid-cols-2">
 						<FormField label="Price" inputMode="numeric" hint={priceHint} {...bind("price")} />
 						<FormField label="Seats" inputMode="numeric" hint={seatsHint} {...bind("totalSeats")} />
-						<FormField label="Starts on" type="date" {...bind("startsOn")} />
-						<FormField label="Ends on" type="date" min={form.startsOn || undefined} {...bind("endsOn")} />
+						<DateField label="Starts on" {...bindDate("startsOn")} />
+						<DateField label="Ends on" min={form.startsOn || undefined} {...bindDate("endsOn")} />
 					</div>
 					<DialogFooter>
 						<DialogClose asChild>
